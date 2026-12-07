@@ -1,11 +1,10 @@
-import { Livro } from './../../../../src/app/models/livro.model';
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { HydratedDocument } from "mongoose";
 
 export type LivroDocument = HydratedDocument<Livro>;
 
-@Schema({ collation: 'livros' })
-export class livro {
+@Schema({ collection: 'livros' })
+export class Livro {
   @Prop({ required: true })
   titulo: string;
 
@@ -22,7 +21,8 @@ export class livro {
   descricao?: string;
 
   @Prop()
-  capaUrl: string;
+  capaUrl?: string;
+  
   @Prop({ default: 0 })
   estoque: number;
 }

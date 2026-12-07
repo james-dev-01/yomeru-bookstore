@@ -1,51 +1,38 @@
-import { LivrosService } from './livros.service';
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { CreateLivroDto } from "./dto/create-livro.dto";
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Livro, LivroDocument } from './livro.schema';
+import { CreateLivroDto } from './dto/create-livro.dto';
 
 @Injectable()
 export class LivrosService {
-  privatel livros = [
-{
-  id: 1,
-  titulo: 'beserk vol. 1'
-  autor: 'kentaro miura',
-  preco: 59.9,
-  categoria: 'mangá',
-  descriçao: '',
-  capaUrl:'',
-  estoque: 10,
-},
-{
-  id: 2,
-  titulo: 'solo leveling vol. 1'
-  autor: 'chungong',
-  preco: 49.9,
-  categoria: 'manhwa',
-  descriçao: '',
-  capaUrl:'',
-  estoque: 10,
-},
-  ];
-  private proximoId = 3;
+  constructor(@InjectModel(Livro.name) private livroModel: Model<LivroDocument>) {}
+
+  create(dto: CreateLivroDto) {
+    return this.livroModel.create(dto);
+  }
 
   findAll() {
-    return this.livros;
+    return this.livroModel.find().exec();
   }
-  findOne(id: number) {
-    const livro = this.livros.find((1) => 1.id === id);
-    if (!livro) throw new NotFoundException ('livro não encontrado');
+
+  async findOne(id: string) {
+    const livro = await this.livroModel.findById(id).exec();
+    if (!livro) throw new NotFoundException('Livro não encontrado');
     return livro;
   }
 
-  create (dto; CreatelivroDto) {
-    const novo = {
-      id: this.proximoid++,
-      descricao: '',
-      capaUrl:'',
-      estoque: 0,
-      ...dto,
-    };
-    this.livros = this.findOne(id);
-    Object.assign(this.livros, dto);
-    return this.livros;
+  async update(id: string, dto: Partial<CreateLivroDto>) {
+    const livro = await this.livroModel
+      .findByIdAndUpdate(id, dto, { new: true })
+      .exec();
+    if (!livro) throw new NotFoundException('Livro não encontrado');
+    return livro;
   }
+
+  async remove(id: string) {
+    const livro = await this.livroModel.findByIdAndDelete(id).exec();
+    if (!livro) throw new NotFoundException('Livro não encontrado');
+    return livro;
+  }
+}
