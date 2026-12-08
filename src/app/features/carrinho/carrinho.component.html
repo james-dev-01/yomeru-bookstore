@@ -1,0 +1,68 @@
+<div class="carrinho-container">
+  <h2>Seu Carrinho</h2>
+
+  @if (itens().length === 0) {
+    <p>O carrinho está vazio.</p>
+  } @else {
+    <div class="lista-itens">
+      @for (item of itens(); track i; let i = $index) {
+        <mat-card class="carrinho-item">
+          <img mat-card-image [src]="item.capa" alt="capa do livro">
+          <mat-card-content>
+            <h3>{{ item.titulo }}</h3>
+            <p>R$ {{ item.preco }}</p>
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-button class="btn-remover" (click)="removerItem(i)">Remover</button>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+
+    <div class="resumo">
+      <div class="cep-grupo">
+        <label for="cep">CEP para entrega</label>
+        <input
+          id="cep"
+          type="text"
+          inputmode="numeric"
+          placeholder="00000-000"
+          maxlength="9"
+          class="cep-input"
+          [value]="cep()"
+          (input)="onCepChange($any($event.target).value)"
+        />
+
+        @if (buscandoCep()) {
+          <p class="cep-status">Buscando endereço...</p>
+        }
+
+        @if (endereco()) {
+          <div class="endereco-encontrado">
+            <p class="cep-status cep-encontrado">
+              📍 {{ endereco()!.logradouro ? endereco()!.logradouro + ', ' : '' }}{{ endereco()!.bairro ? endereco()!.bairro + ' - ' : '' }}{{ endereco()!.cidade }}/{{ endereco()!.uf }}
+            </p>
+            <p class="cep-status cep-prazo">🚚 Previsão de entrega: {{ endereco()!.prazo }}</p>
+          </div>
+        }
+
+        @if (cepInvalido()) {
+          <p class="cep-status cep-erro">CEP não encontrado. Confira e tente novamente.</p>
+        }
+      </div>
+
+      <p>Subtotal: R$ {{ subtotal() | number:'1.2-2' }}</p>
+
+      @if (frete() === 0) {
+        <p class="destaque-verde">Frete: GRÁTIS</p>
+      } @else {
+        <p>Frete: R$ {{ frete() | number:'1.2-2' }}</p>
+        <p class="aviso">Faltam R$ {{ valorFalta() | number:'1.2-2' }} para você ganhar frete grátis!</p>
+      }
+
+      <h3>Total: R$ {{ total() | number:'1.2-2' }}</h3>
+
+      <button mat-raised-button class="btn-comprar" (click)="finalizar()">Finalizar Compra</button>
+    </div>
+  }
+</div>

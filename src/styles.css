@@ -1,0 +1,308 @@
+/* =============================================================
+   YOMERU — TEMA CLARO (baseado no protótipo "yomeru-visual-site")
+   -------------------------------------------------------------
+   Como usar: este arquivo vem DEPOIS do styles.css e só sobrescreve
+   o que muda. Os arquivos originais do projeto não precisam ser editados.
+
+   Sobre o prefixo ":root:root:root" nas regras da seção 2:
+   o Angular "carimba" o CSS de cada componente com um atributo
+   ([_ngcontent-xxx]), o que aumenta a especificidade. O prefixo só
+   serve para este arquivo ganhar desses estilos, sem usar !important.
+   ============================================================= */
+
+
+/* ===== 1. VARIÁVEIS (paleta e formas do protótipo) ===== */
+:root {
+  --bg-principal: #F8FAFC;          /* fundo da página */
+  --bg-cards: #FFFFFF;              /* cards, header, login */
+  --bg-secundario: #FFFFFF;         /* usado pela tela "Sobre" */
+  --bg-faixa: #1E293B;              /* barra de categorias */
+  --bg-topbar: #0F172A;             /* barra de aviso no topo */
+
+  --borda-card: #E2E8F0;
+  --cor-destaque: #10B981;          /* verde de conversão (botão Adicionar) */
+  --cor-destaque-hover: #059669;
+  --cor-primaria: #157E17;          /* logo, links, botão Buscar/Entrar */
+  --cor-primaria-hover: #0F6311;
+  --cor-estrela: #F59E0B;
+
+  --texto-principal: #0F172A;
+  --texto-secundario: #64748B;
+
+  --raio-sm: 6px;
+  --raio-md: 10px;
+  --raio-lg: 14px;
+  --sombra-card: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --sombra-hover: 0 8px 20px rgba(15, 23, 42, 0.12);
+
+  --fonte-titulos: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --fonte-textos: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  color-scheme: light;
+}
+
+/* Remove os efeitos neon do visual anterior */
+.vagalumes-fundo,
+.hero-glow,
+.hero-particulas {
+  display: none;
+}
+
+
+/* ===== 2. COMPONENTES ===== */
+
+/* ---------- Top bar e header ---------- */
+:root:root:root .top-bar {
+  background-color: var(--bg-topbar);
+  color: #FFFFFF;
+}
+
+:root:root:root .logo a {
+  color: var(--cor-primaria);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
+}
+
+:root:root:root .search-bar input:focus {
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 3px rgba(21, 126, 23, 0.15);
+}
+
+:root:root:root .search-bar button {
+  background-color: var(--cor-primaria);
+  color: #FFFFFF;
+}
+
+:root:root:root .search-bar button:hover {
+  background-color: var(--cor-primaria-hover);
+}
+
+/* Link da página atual: sem brilho, com fundo suave */
+:root:root:root .link-ativo {
+  color: var(--cor-primaria) !important;
+}
+
+:root:root:root .link-ativo::before {
+  background-color: var(--cor-primaria);
+  opacity: 0.1;
+  box-shadow: none;
+  animation: none;
+}
+
+:root:root:root .badge {
+  background-color: var(--cor-primaria);
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
+:root:root:root .btn-entrar {
+  background-color: var(--cor-primaria);
+  color: #FFFFFF !important;
+}
+
+:root:root:root .btn-admin-link {
+  color: var(--cor-primaria) !important;
+  border-color: var(--cor-primaria);
+}
+
+/* Barra de categorias (fundo escuro, texto claro) */
+:root:root:root .category-list a {
+  color: #E2E8F0;
+}
+
+:root:root:root .category-list a:hover {
+  color: #FFFFFF;
+}
+
+
+/* ---------- Hero: vira o banner em gradiente do protótipo ---------- */
+:root:root:root .hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 48px;
+  align-items: center;
+  justify-items: start;
+  text-align: left;
+  min-height: auto;
+  width: calc(100% - 40px);
+  max-width: 1240px;
+  margin: 24px auto;
+  padding: 48px;
+  background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+  border-radius: var(--raio-lg);
+}
+
+:root:root:root .hero-texto {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  max-width: 500px;
+  margin: 0 0 24px;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #FFFFFF;
+}
+
+:root:root:root .hero-botao {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+}
+
+:root:root:root a.hero-botao,
+:root:root:root a.hero-botao:visited {
+  background-color: #F59E0B;
+  color: #0F172A;
+  font-weight: 700;
+  padding: 12px 24px;
+  border-radius: var(--raio-sm);
+}
+
+:root:root:root a.hero-botao:hover {
+  background-color: #FBBF24;
+}
+
+/* Logo à direita, sem flutuar nem brilhar */
+:root:root:root .hero-imagem {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  max-width: 260px;
+  margin: 0;
+  animation: entrar-fade 1.2s ease-out forwards;
+}
+
+
+/* ---------- Catálogo e cards de livro ---------- */
+:root:root:root .livro-card {
+  background-color: var(--bg-cards);
+  border-color: var(--borda-card);
+  border-radius: var(--raio-md);
+}
+
+:root:root:root .livro-card:hover {
+  border-color: var(--borda-card);
+  box-shadow: var(--sombra-hover);
+  transform: translateY(-4px);
+}
+
+/* Preço em destaque: escuro e forte, como no protótipo */
+:root:root:root .livro-card .preco,
+:root:root:root .preco-destaque {
+  color: var(--texto-principal);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+:root:root:root .preco-riscado {
+  display: block;
+  margin: 0;
+}
+
+:root:root:root .btn-comprar {
+  background-color: var(--cor-destaque);
+  color: #FFFFFF;
+  border-radius: var(--raio-sm);
+  font-weight: 700;
+}
+
+:root:root:root .btn-comprar:hover {
+  background-color: var(--cor-destaque-hover);
+}
+
+/* O botão "Best Sellers" tem cor neon fixa direto no HTML (style="..."),
+   por isso precisa de !important */
+:root:root:root .filtros-categoria button[style] {
+  color: var(--cor-primaria) !important;
+  border-color: var(--cor-primaria) !important;
+  font-weight: 600;
+}
+
+:root:root:root .filtros-categoria button:hover {
+  color: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  background-color: rgba(21, 126, 23, 0.08);
+}
+
+:root:root:root .titulo-secao {
+  font-weight: 700;
+}
+
+:root:root:root .mensagem-status a {
+  color: var(--cor-primaria);
+}
+
+
+/* ---------- Login ---------- */
+:root:root:root .login-card {
+  max-width: 400px;
+  padding: 32px;
+  text-align: left;
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-card);
+}
+
+:root:root:root .campo-input:focus {
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 3px rgba(21, 126, 23, 0.15);
+}
+
+:root:root:root .link-esqueceu {
+  color: var(--cor-primaria);
+}
+
+:root:root:root .btn-email,
+:root:root:root .btn-admin {
+  background-color: var(--cor-primaria);
+  color: #FFFFFF;
+}
+
+:root:root:root .btn-email:hover:not(:disabled),
+:root:root:root .btn-admin:hover:not(:disabled) {
+  background-color: var(--cor-primaria-hover);
+}
+
+:root:root:root .criar-conta-texto {
+  text-align: center;
+}
+
+:root:root:root .btn-criar-outline:hover {
+  color: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+}
+
+/* Botão do Google é branco: no card branco precisa de borda */
+:root:root:root .btn-google {
+  border: 1.5px solid var(--borda-card);
+}
+
+
+/* ===== 3. MOBILE ===== */
+@media (max-width: 768px) {
+  :root:root:root .hero {
+    grid-template-columns: 1fr;
+    padding: 28px 20px;
+  }
+
+  :root:root:root .hero-texto,
+  :root:root:root .hero-botao {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  :root:root:root .hero-imagem {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    max-width: 180px;
+    margin-bottom: 16px;
+  }
+
+  :root:root:root .hero-texto {
+    font-size: 1.5rem;
+  }
+}

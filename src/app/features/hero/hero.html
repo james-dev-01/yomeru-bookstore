@@ -1,0 +1,68 @@
+<section class="hero-section">
+  <div
+    class="hero-carousel-wrapper"
+    (mouseenter)="stopAutoPlay()"
+    (mouseleave)="startAutoPlay()"
+  >
+    <button
+      type="button"
+      class="carousel-arrow prev"
+      (click)="prev()"
+      aria-label="Slide anterior"
+    >
+      &#10094;
+    </button>
+
+    <button
+      type="button"
+      class="carousel-arrow next"
+      (click)="next()"
+      aria-label="Próximo slide"
+    >
+      &#10095;
+    </button>
+
+    <div
+      class="carousel-track"
+      [style.transform]="'translateX(-' + (currentIndex() * 100) + '%)'"
+    >
+      @for (slide of slides; track slide.id) {
+        <article class="hero-slide" [class]="slide.themeClass">
+          <div class="slide-container">
+            <div class="books-showcase">
+              @for (book of slide.books; track book.alt; let bIdx = $index) {
+                <div class="book-card" [class]="'b' + (bIdx + 1)">
+                  <img [src]="book.src" [alt]="book.alt" />
+                </div>
+              }
+            </div>
+
+            <div class="hero-content">
+              <span class="category-tag">{{ slide.tag }}</span>
+              <h2 class="hero-title">{{ slide.title }}</h2>
+              <p class="hero-subtitle">
+                {{ slide.subtitlePrefix }}
+                <strong>{{ slide.subtitleHighlight }}</strong>
+              </p>
+              <a [href]="slide.ctaLink" class="hero-cta">
+                {{ slide.ctaText }}
+              </a>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+
+  <div class="carousel-dots">
+    @for (slide of slides; track slide.id; let i = $index) {
+      <button
+        type="button"
+        class="dot"
+        [class.active]="currentIndex() === i"
+        (click)="goToSlide(i)"
+        [attr.aria-label]="'Ir para ' + slide.title"
+      ></button>
+    }
+  </div>
+</section>

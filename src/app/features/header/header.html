@@ -1,0 +1,70 @@
+<!-- Barra de aviso / urgência (protótipo) -->
+<div class="top-bar">
+    Frete grátis nas compras acima de R$ 149,00 • Use o cupom <strong>PRIMEIRA10</strong>
+</div>
+
+<header class="navbar">
+    <div class="navbar-principal container">
+        <div class="logo">
+            <a routerLink="/">yomeru</a>
+        </div>
+
+        <form class="search-bar" role="search" (submit)="buscar($event)">
+            <input
+                type="text"
+                name="busca"
+                placeholder="Busque por título, autor, mangá ou ISBN..."
+                aria-label="Buscar livros"
+                [value]="termoBusca()"
+                (input)="termoBusca.set($any($event.target).value)"
+            />
+            <button type="submit">Buscar</button>
+        </form>
+
+        <nav class="nav-links">
+            <a routerLink="/catalogo" routerLinkActive="link-ativo">Catálogo</a>
+            <a routerLink="/sobre" routerLinkActive="link-ativo">Sobre</a>
+
+            @if (usuarioLogado()) {
+                <a routerLink="/favoritos" routerLinkActive="link-ativo" class="btn-favoritos">
+                    Favoritos
+                    @if (quantidadeFavoritos() > 0)
+                    {
+                        <span class="badge">{{ quantidadeFavoritos() }}</span>
+                    }
+                </a>
+            }
+
+            <a routerLink="/carrinho" routerLinkActive="link-ativo" class="btn-carrinho">
+                Carrinho
+                @if (quantidadedeItens() > 0)
+                {
+                    <span class="badge">{{ quantidadedeItens() }}</span>
+                }
+            </a>
+
+            @if (usuarioLogado(); as usuario) {
+                @if (usuario.role === 'admin') {
+                    <a routerLink="/admin" routerLinkActive="link-ativo" class="btn-admin-link">Admin</a>
+                }
+                <a routerLink="/perfil" routerLinkActive="link-ativo" class="usuario-nome">Olá, {{ usuario.nome }}</a>
+                <a (click)="sair()" class="btn-sair">Sair</a>
+            } @else {
+                <a routerLink="/login" class="btn-entrar">Entrar</a>
+            }
+        </nav>
+    </div>
+
+    <!-- Barra de categorias (protótipo) -->
+    <nav class="category-nav" aria-label="Categorias">
+        <div class="container">
+            <ul class="category-list">
+                @for (cat of categorias; track cat.rotulo) {
+                    <li>
+                        <a [routerLink]="['/catalogo']" [queryParams]="cat.params">{{ cat.rotulo }}</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </nav>
+</header>

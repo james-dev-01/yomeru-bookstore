@@ -1,0 +1,226 @@
+/* ===== Top bar (protótipo) ===== */
+.top-bar {
+  background-color: var(--bg-faixa);
+  color: var(--texto-principal);
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 8px 16px;
+}
+
+.top-bar strong {
+  color: var(--cor-destaque);
+}
+
+/* ===== Cabeçalho principal ===== */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--bg-cards);
+  border-bottom: 1px solid var(--borda-card);
+}
+
+.navbar-principal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 72px;
+  flex-wrap: wrap;
+}
+
+.logo a {
+  font-family: var(--fonte-titulos);
+  color: var(--cor-destaque);
+  font-size: 22px;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 1px;
+}
+
+/* ===== Busca no header (protótipo) ===== */
+.search-bar {
+  flex: 1;
+  max-width: 600px;
+  display: flex;
+}
+
+.search-bar input {
+  width: 100%;
+  padding: 10px 16px;
+  background-color: var(--bg-principal);
+  color: var(--texto-principal);
+  border: 1.5px solid var(--borda-card);
+  border-right: none;
+  border-radius: var(--raio-sm) 0 0 var(--raio-sm);
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-bar input::placeholder {
+  color: var(--texto-secundario);
+}
+
+.search-bar input:focus {
+  outline: none;
+  border-color: var(--cor-destaque);
+  box-shadow: 0 0 0 3px rgba(0, 230, 118, 0.15);
+}
+
+.search-bar button {
+  padding: 0 20px;
+  background-color: var(--cor-destaque);
+  color: var(--bg-principal);
+  border: none;
+  border-radius: 0 var(--raio-sm) var(--raio-sm) 0;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.search-bar button:hover {
+  background-color: var(--cor-destaque-hover);
+}
+
+/* ===== Links ===== */
+.nav-links {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.nav-links a {
+  color: var(--texto-secundario);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.nav-links a:hover {
+  color: var(--texto-principal);
+}
+
+.link-ativo {
+  position: relative;
+  color: var(--cor-destaque) !important;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 8px;
+  z-index: 1;
+}
+
+.link-ativo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background-color: var(--cor-destaque);
+  opacity: 0.12;
+  z-index: -1;
+  animation: vagalume 2.6s ease-in-out infinite;
+}
+
+@keyframes vagalume {
+  0%, 100% {
+    opacity: 0.08;
+    box-shadow: 0 0 4px var(--cor-destaque);
+  }
+  50% {
+    opacity: 0.28;
+    box-shadow: 0 0 14px var(--cor-destaque);
+  }
+}
+
+.btn-carrinho {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  background-color: var(--cor-destaque);
+  color: var(--bg-principal);
+  border-radius: 50%;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 0 8px var(--cor-destaque);
+}
+
+.usuario-nome {
+  color: var(--texto-secundario, #94A3B8);
+  font-size: 0.85rem;
+  margin-left: 0.5rem;
+}
+
+.btn-sair {
+  color: #f87171;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-entrar {
+  background-color: var(--cor-destaque, #00E676);
+  color: var(--bg-principal, #0B0E14) !important;
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.btn-admin-link {
+  color: var(--borda-card, #6366F1) !important;
+  border: 1px solid var(--borda-card, #6366F1);
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+/* ===== Barra de categorias (protótipo) ===== */
+.category-nav {
+  background-color: var(--bg-faixa);
+  padding: 10px 0;
+}
+
+.category-list {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+}
+
+.category-list a {
+  color: var(--texto-secundario);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.category-list a:hover {
+  color: var(--cor-destaque);
+}
+
+/* ===== Mobile: a busca desce para uma linha própria ===== */
+@media (max-width: 768px) {
+  .navbar-principal {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .search-bar {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .nav-links {
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+}
