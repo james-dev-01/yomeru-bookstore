@@ -1,3 +1,4 @@
+import { Home } from './features/home/home';
 import { Routes } from '@angular/router';
 import { ListaLivrosComponent } from './features/lista-livros/lista-livros';
 import { CarrinhoComponent } from './features/carrinho/carrinho';
@@ -16,7 +17,7 @@ import { authGuard } from './core/auth-guard';
 import { adminGuard } from './core/admin-guard';
 
 export const routes: Routes = [
-  { path: '', component: Hero },
+  { path: '', component: Home },
   { path: 'catalogo', component: ListaLivrosComponent },
   { path: 'login', component: Login },
   { path: 'carrinho', component: CarrinhoComponent, canActivate: [authGuard] },
