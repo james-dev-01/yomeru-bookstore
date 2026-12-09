@@ -1,0 +1,38 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Livro, LivroDocument } from './livro.schema';
+import { CreateLivroDto } from './dto/create-livro.dto';
+
+@Injectable()
+export class LivrosService {
+  constructor(@InjectModel(Livro.name) private livroModel: Model<LivroDocument>) {}
+
+  create(dto: CreateLivroDto) {
+    return this.livroModel.create(dto);
+  }
+
+  findAll() {
+    return this.livroModel.find().exec();
+  }
+
+  async findOne(id: string) {
+    const livro = await this.livroModel.findById(id).exec();
+    if (!livro) throw new NotFoundException('Livro não encontrado');
+    return livro;
+  }
+
+  async update(id: string, dto: Partial<CreateLivroDto>) {
+    const livro = await this.livroModel
+      .findByIdAndUpdate(id, dto, { new: true })
+      .exec();
+    if (!livro) throw new NotFoundException('Livro não encontrado');
+    return livro;
+  }
+
+  async remove(id: string) {
+    const livro = await this.livroModel.findByIdAndDelete(id).exec();
+    if (!livro) throw new NotFoundException('Livro não encontrado');
+    return livro;
+  }
+}
