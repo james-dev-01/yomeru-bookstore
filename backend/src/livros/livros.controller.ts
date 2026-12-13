@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { LivrosService } from './livros.service';
 import { CreateLivroDto } from './dto/create-livro.dto';
 
@@ -12,8 +12,11 @@ export class LivrosController {
   }
 
   @Get()
-  findAll() {
-    return this.livrosService.findAll();
+  findAll(
+    @Query('titulo') titulo?: string,
+    @Query('categoria') categoria?: string,
+  ) {
+    return this.livrosService.findAll(titulo, categoria);
   }
 
   @Get(':id')

@@ -12,8 +12,20 @@ export class LivrosService {
     return this.livroModel.create(dto);
   }
 
-  findAll() {
-    return this.livroModel.find().exec();
+  findAll(titulo?: string, categoria?: string) {
+    const filtro: Record<string, unknown> = {};
+
+    if(titulo) {
+      filtro.titulo = { $regex: this.escapar(titulo), $options: 'i'};
+    }
+    if(categoria) {
+      filtro.categoria = { $regex: `^${this.escapar(categoria)}$`, $options: 'i'};
+      }
+        return this.livroModel.find(filtro).exec();
+    }
+
+  private escapar(texto: string) {
+    return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
   async findOne(id: string) {
