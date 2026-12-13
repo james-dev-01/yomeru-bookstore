@@ -10,7 +10,9 @@ const TITULO_PADRAO = "Titulo Indisponivel";
 const AUTOR_PADRAO = "Autor desconhecido";
 const CATEGORIA_PADRAO = "Categoria desconhecida";
 const SINOPSE_PADRAO = "Sinopse nao disponivel";
-const CAPA_PADRAO = "url-imagem-placeholder.jpg";
+const CAPA_PADRAO = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"><rect width="200" height="300" fill="#1b2336"/><text x="100" y="150" font-family="sans-serif" font-size="16" fill="#6b7a99" text-anchor="middle">Sem capa</text></svg>'
+);
 
 const DURACAO_CACHE_MS = 15 * 60 * 1000;
 
@@ -212,10 +214,15 @@ export class LivroService {
     });
   }
 
+  // NOVO: se o id tem cara de id do Mongo (24 letras/números), busca na api yomeru;
+  // senão, continua buscando no Google Books.
   buscarPorId(id: string): Observable<Livro> {
-    const url = "https://www.googleapis.com/books/v1/volumes/" + id + "?key=" + environment.googleBooksApiKey;
+    const ehDoBanco = /^[a-f0-9]{24}$/i.test(id);
+    const url = ehDoBanco
+      ? `${environment.apiUrl}/livros/${id}`
+      : `https://www.googleapis.com/books/v1/volumes/${id}?key=${environment.googleBooksApiKey}`;
     return this.http.get<any>(url).pipe(
-      map(item => this.mapearLivro(item))
+      map(item => ehDoBanco ? this.mapearLivroDaApi(item) : this.mapearLivro(item))
     );
   }
 
