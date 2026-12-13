@@ -10,6 +10,7 @@ const TITULO_PADRAO = "Titulo Indisponivel";
 const AUTOR_PADRAO = "Autor desconhecido";
 const CATEGORIA_PADRAO = "Categoria desconhecida";
 const SINOPSE_PADRAO = "Sinopse nao disponivel";
+const CAPA_PADRAO = "url-imagem-placeholder.jpg";
 
 const DURACAO_CACHE_MS = 15 * 60 * 1000;
 
@@ -24,7 +25,30 @@ export class LivroService {
 
   tituloSecao = signal<string>('A Escolha do Editor');
 
+  // NOVO: a vitrine agora lê os livros do banco, pela api yomeru
   buscarVitrinePrincipal() {
+    this.carregando.set(true);
+    this.erro.set(null);
+    this.tituloSecao.set('⭐ A Escolha do Editor');
+
+    this.http.get<any[]>(`${environment.apiUrl}/livros`).pipe(
+      map(docs => docs.map(doc => this.mapearLivroDaApi(doc)))
+    ).subscribe({
+      next: (livros) => {
+        this.livros.set(livros);
+        this.carregando.set(false);
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar livros da api yomeru:', erro);
+        this.erro.set('Não foi possível carregar os livros. Verifique se a API está rodando.');
+        this.carregando.set(false);
+      }
+    });
+  }
+
+  // O código antigo da vitrine (Google Books) só mudou de nome.
+  // Vai ser usado na Parte 3, como lista secundária.
+  buscarVitrineGoogle() {
     this.carregando.set(true);
     this.erro.set(null);
     this.tituloSecao.set('⭐ A Escolha do Editor');
@@ -240,9 +264,24 @@ export class LivroService {
       preco: precoFinal.toFixed(2),
       precoOriginal: emPromocao ? precoBase.toFixed(2) : undefined,
       emPromocao,
-      capa: info.imageLinks?.thumbnail?.replace("http://", "https://") || "url-imagem-placeholder.jpg",
+      capa: info.imageLinks?.thumbnail?.replace("http://", "https://") || CAPA_PADRAO,
       categoria: info.categories ? info.categories[0] : CATEGORIA_PADRAO,
       sinopse: info.description || SINOPSE_PADRAO
     } as Livro;
+  }
+
+  // NOVO: traduz um livro do banco (formato da api yomeru) para o formato que o site usa
+  private mapearLivroDaApi(doc: any): Livro {
+    return {
+      id: doc._id,
+      titulo: doc.titulo || TITULO_PADRAO,
+      autor: doc.autor || AUTOR_PADRAO,
+      preco: Number(doc.preco).toFixed(2),
+      emPromocao: false,
+      capa: doc.capaUrl || CAPA_PADRAO,
+      categoria: doc.categoria || CATEGORIA_PADRAO,
+      sinopse: doc.descricao || SINOPSE_PADRAO,
+      estoque: doc.estoque ?? 0
+    };
   }
 }
