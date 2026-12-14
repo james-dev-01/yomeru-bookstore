@@ -1,5 +1,6 @@
 ﻿export const environment = {
   production: false,
-  googleBooksApiKey: 'AIzaSyAJd9v67RZU_9QRVjr2z4WXohdYdxpQJLI',
+  googleBooksApiKey: 'AIzaSyAnI_KgCbEBNdJfYGw5MlsKXQmCrIerdCU',
   nytApiKey: 'COLE_AQUI_SUA_CHAVE_DO_NYT',
+  apiUrl: 'http://localhost:3000',
 };
