@@ -1,18 +1,21 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service';
+import { Injectable } from "@nestjs/common";
+import { InjectModel } from "@nestjs/mongoose";
+import { Model } from "mongoose";
+import { User, UserDocument } from "./schemas/user.schema";
 
-describe('UsersService', () => {
-  let service: UsersService;
+@Injectable()
+export class UsersService {
+   constructor(
+    @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
+   ) {}
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [UsersService],
-    }).compile();
+   criar(dados: { nome: string; email: string; senha: string }) {
+     return this.userModel.create(dados);
+   }
 
-    service = module.get<UsersService>(UsersService);
-  });
+   buscarPorEmaill(email: string) {
+    return this.userModel.findOne({ email: email.toLowerCase}() });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-});
+   }
+}
