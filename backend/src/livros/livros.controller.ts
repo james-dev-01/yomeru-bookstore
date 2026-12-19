@@ -2,13 +2,16 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } f
 import { LivrosService } from './livros.service';
 import { CreateLivroDto } from './dto/create-livro.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { PerfisGuard } from '../auth/perfis.guard';
+import { Perfis } from '../auth/perfis.decorator';
 
 @Controller('livros')
 export class LivrosController {
   constructor(private readonly livrosService: LivrosService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis('admin')
   create(@Body() dto: CreateLivroDto) {
     return this.livrosService.create(dto);
   }
@@ -27,13 +30,15 @@ export class LivrosController {
   }
 
   @Patch(':id')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis('admin')
   update(@Param('id') id: string, @Body() dto: Partial<CreateLivroDto>) {
     return this.livrosService.update(id, dto);
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis('admin')
   remove(@Param('id') id: string) {
     return this.livrosService.remove(id);
   }
