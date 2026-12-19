@@ -8,4 +8,5 @@ export interface Livro {
     capa: string;
     categoria: string;
     sinopse: string;
+    estoque?: number;
 }
