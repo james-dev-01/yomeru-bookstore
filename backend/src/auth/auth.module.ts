@@ -9,6 +9,9 @@ import { AuthController } from './auth.controller';
   imports: [
     UsersModule,
     JwtModule.registerAsync({
+      // global: deixa o JwtService disponível em TODOS os módulos
+      // (o porteiro vai precisar dele dentro do módulo de livros)
+      global: true,
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         secret: config.get<string>('JWT_SECRET'),

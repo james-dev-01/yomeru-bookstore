@@ -1,12 +1,14 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { LivrosService } from './livros.service';
 import { CreateLivroDto } from './dto/create-livro.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('livros')
 export class LivrosController {
   constructor(private readonly livrosService: LivrosService) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard)
   create(@Body() dto: CreateLivroDto) {
     return this.livrosService.create(dto);
   }
@@ -25,11 +27,13 @@ export class LivrosController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard)
   update(@Param('id') id: string, @Body() dto: Partial<CreateLivroDto>) {
     return this.livrosService.update(id, dto);
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard)
   remove(@Param('id') id: string) {
     return this.livrosService.remove(id);
   }
