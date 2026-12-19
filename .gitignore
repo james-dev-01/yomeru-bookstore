@@ -64,3 +64,5 @@ node_modules/
 frontend/src/environments/environment.ts
 frontend/src/environments/environment.ts
 .angular/
+
+frontend/dist/
