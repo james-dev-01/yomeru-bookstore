@@ -57,6 +57,10 @@
 
       <a class="link-esqueceu" (click)="esqueceuSenha()">Esqueceu a senha?</a>
 
+      @if (mensagemErro()) {
+        <span class="campo-erro" role="alert">{{ mensagemErro() }}</span>
+      }
+
       <button
         type="submit"
         class="btn-login btn-email"
@@ -85,7 +89,7 @@
       @if (provedorCarregando === 'facebook') { Entrando... } @else { Entrar com Facebook }
     </button>
 
-    <p class="login-aviso">Login fictício — apenas para fins de demonstração.</p>
+    <p class="login-aviso">Entrar com Google e Facebook ainda é demonstrativo.</p>
   </div>
 </div>
 
