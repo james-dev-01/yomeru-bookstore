@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthFacade } from '../../core/facades/auth.facade';
 
@@ -20,6 +21,9 @@ export class Login {
   // Controla o modal de aviso (substitui o alert() do navegador)
   modalAberto = signal(false);
   mensagemModal = signal('');
+
+  // Mensagem que aparece quando o login dá errado
+  mensagemErro = signal('');
 
   private readonly REGEX_SENHA_FORTE = /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{6,}$/;
 
@@ -52,14 +56,32 @@ export class Login {
       return;
     }
 
+    this.mensagemErro.set('');
     this.carregando = true;
     this.provedorCarregando = 'email';
 
     const { email, senha } = this.formLogin.value;
 
-    this.authFacade.entrarComEmailSenha(email, senha).subscribe((usuario) => {
-      this.carregando = false;
-      this.router.navigate([usuario.role === 'admin' ? '/admin' : '/']);
+    this.authFacade.entrarComEmailSenha(email, senha).subscribe({
+      // Deu certo: vai para a página certa
+      next: (usuario) => {
+        this.carregando = false;
+        this.provedorCarregando = null;
+        this.router.navigate([usuario.role === 'admin' ? '/admin' : '/']);
+      },
+      // Deu errado: destrava o botão e mostra a mensagem
+      error: (erro: HttpErrorResponse) => {
+        this.carregando = false;
+        this.provedorCarregando = null;
+
+        if (erro.status === 401) {
+          this.mensagemErro.set('Email ou senha inválidos.');
+        } else if (erro.status === 0) {
+          this.mensagemErro.set('Não foi possível conectar ao servidor. Tente de novo em instantes.');
+        } else {
+          this.mensagemErro.set('Algo deu errado. Tente novamente.');
+        }
+      }
     });
   }
 
