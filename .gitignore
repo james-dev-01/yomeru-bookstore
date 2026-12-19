@@ -1,17 +1,51 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
-# Compiled output
+# ===== Node (raiz, frontend e backend) =====
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# ===== Variáveis de ambiente (senhas e chaves) =====
+.env
+.env.*
+!.env.example
+
+# ===== Front-end (Angular) =====
+frontend/dist/
+frontend/out-tsc/
+frontend/coverage/
+.angular/
+frontend/src/environments/environment.ts
+
+# Arquivos gerados por engano pelo "tsc" dentro do src (o Angular não precisa deles)
+frontend/src/**/*.js
+frontend/src/**/*.js.map
+frontend/src/**/*.d.ts
+
+# ===== Back-end (NestJS) =====
+backend/dist/
+backend/coverage/
+*.tsbuildinfo
+backend/src/**/*.js
+backend/src/**/*.js.map
+backend/src/**/*.d.ts
+
+# ===== Saídas antigas na raiz =====
 /dist
 /tmp
 /out-tsc
 /bazel-out
+/coverage
 
-# Node
-/node_modules
-npm-debug.log
-yarn-error.log
+# ===== Playwright (testes) =====
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+__screenshots__/
 
-# IDEs and editors
+# ===== Editores =====
 .idea/
 .project
 .classpath
@@ -19,8 +53,6 @@ yarn-error.log
 *.launch
 .settings/
 *.sublime-workspace
-
-# Visual Studio Code
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
@@ -29,40 +61,6 @@ yarn-error.log
 !.vscode/mcp.json
 .history/*
 
-# Miscellaneous
-/.angular/cache
+# ===== Outros =====
 .sass-cache/
 /connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-__screenshots__/
-
-# System files
-.DS_Store
-Thumbs.db
-
-# Environment files (API keys)
-/src/environments/environment.ts
-
-# Playwright
-node_modules/
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
-/playwright/.auth/
-
-# Back-end (NestJS)
-/backend/dist
-*.tsbuildinfo
-.env
-.env.*
-!.env.example
-
-frontend/src/environments/environment.ts
-frontend/src/environments/environment.ts
-.angular/
-
-frontend/dist/
