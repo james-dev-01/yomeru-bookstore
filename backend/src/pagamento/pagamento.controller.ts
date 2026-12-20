@@ -10,6 +10,15 @@ type RequestComUsuario = Request & { user: UsuarioDoToken };
 export class PagamentoController {
   constructor(private readonly pagamentoService: PagamentoService) {}
 
+  // 👇 NOVO: Checkout Pro
+  @Post('checkout')
+  criarCheckout(
+    @Req() req: RequestComUsuario,
+    @Body() body: { pedidoId: string },
+  ) {
+    return this.pagamentoService.criarCheckout(req.user.sub, body?.pedidoId);
+  }
+
   @Post('pix')
   criarPix(
     @Req() req: RequestComUsuario,

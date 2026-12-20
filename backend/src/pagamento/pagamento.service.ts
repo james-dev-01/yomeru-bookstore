@@ -7,13 +7,15 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { MercadoPagoConfig, Payment } from 'mercadopago';
+import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
 import { Pedido, PedidoDocument } from '../pedidos/pedido.schema';
 
 @Injectable()
 export class PagamentoService {
   private readonly payment: Payment;
-  private readonly modoTeste: boolean; // 👈 novo
+  private readonly preference: Preference; // 👈 novo: Checkout Pro
+  private readonly modoTeste: boolean;
+  private readonly frontUrl: string; // 👈 novo
 
   constructor(
     @InjectModel(Pedido.name)
@@ -26,17 +28,70 @@ export class PagamentoService {
       throw new Error('MP_ACCESS_TOKEN não configurado no backend/.env');
     }
 
-    // 👈 Token de teste começa com "TEST-"
     this.modoTeste = accessToken.startsWith('TEST-');
+
+    // Endereço do front, para o Mercado Pago devolver o cliente depois
+    this.frontUrl = config.get<string>('FRONT_URL') ?? 'http://localhost:4200';
 
     const client = new MercadoPagoConfig({
       accessToken,
       options: { timeout: 5000 },
     });
     this.payment = new Payment(client);
+    this.preference = new Preference(client); // 👈 novo
   }
 
-  // Cria a cobrança Pix de um pedido do usuário logado
+  // 👇 NOVO: Checkout Pro. Cria a "preferência" e devolve o link de pagamento
+  async criarCheckout(usuarioId: string, pedidoId: string) {
+    const pedido = await this.buscarPedidoDoUsuario(usuarioId, pedidoId);
+
+    if (pedido.statusPagamento !== 'pendente') {
+      throw new BadRequestException(
+        `Este pedido já está "${pedido.statusPagamento}"`,
+      );
+    }
+
+    let res: any;
+    try {
+      res = await this.preference.create({
+        body: {
+          items: [
+            {
+              id: pedido.id,
+              title: `Pedido ${pedido.numero} - Yomeru`,
+              quantity: 1,
+              unit_price: pedido.valorTotal, // valor DO BANCO
+              currency_id: 'BRL',
+            },
+          ],
+          external_reference: pedido.id, // liga o pagamento ao nosso pedido
+          // Para onde o Mercado Pago manda o cliente depois de pagar
+          back_urls: {
+            success: `${this.frontUrl}/pedido/${pedido.id}?pagamento=aprovado`,
+            failure: `${this.frontUrl}/pedido/${pedido.id}?pagamento=recusado`,
+            pending: `${this.frontUrl}/pedido/${pedido.id}?pagamento=pendente`,
+          },
+        },
+      });
+    } catch (erro: any) {
+      console.error('Erro do Mercado Pago:', erro?.message ?? erro);
+      console.error('Detalhes:', JSON.stringify(erro?.cause ?? erro, null, 2));
+      throw new BadGatewayException(
+        'O Mercado Pago recusou o checkout. Veja o terminal do back.',
+      );
+    }
+
+    return {
+      pedidoId: pedido.id,
+      numero: pedido.numero,
+      valorTotal: pedido.valorTotal,
+      preferenciaId: res.id,
+      // No teste usamos o link "sandbox"
+      linkPagamento: this.modoTeste ? res.sandbox_init_point : res.init_point,
+    };
+  }
+
+  // Cria a cobrança Pix de um pedido do usuário logado (sandbox dá 500)
   async criarPix(usuarioId: string, email: string, pedidoId: string) {
     const pedido = await this.buscarPedidoDoUsuario(usuarioId, pedidoId);
 
@@ -49,7 +104,6 @@ export class PagamentoService {
       throw new BadRequestException('Este pedido não foi feito com Pix');
     }
 
-    // 👈 No ambiente de teste o Mercado Pago pede e-mail @testuser.com
     const emailPagador = this.modoTeste
       ? 'comprador.yomeru@testuser.com'
       : email;
@@ -58,18 +112,15 @@ export class PagamentoService {
     try {
       res = await this.payment.create({
         body: {
-          // Valor DO BANCO, nunca o que o front manda
           transaction_amount: pedido.valorTotal,
           description: `Pedido ${pedido.numero} - Yomeru`,
           payment_method_id: 'pix',
-          external_reference: pedido.id, // liga o pagamento ao nosso pedido
+          external_reference: pedido.id,
           payer: { email: emailPagador },
         },
-        // Mesma chave para o mesmo pedido = o Mercado Pago não cobra 2 vezes
         requestOptions: { idempotencyKey: `pix-${pedido.id}` },
       });
     } catch (erro: any) {
-      // 👈 Mostra o máximo de detalhes do erro no terminal
       console.error('Erro do Mercado Pago:', erro?.message ?? erro);
       console.error('Detalhes:', JSON.stringify(erro?.cause ?? erro, null, 2));
       throw new BadGatewayException(
@@ -77,7 +128,6 @@ export class PagamentoService {
       );
     }
 
-    // Guarda no pedido o número do pagamento
     pedido.pagamentoId = String(res.id);
     pedido.statusMercadoPago = res.status;
     await pedido.save();
@@ -90,8 +140,8 @@ export class PagamentoService {
       valorTotal: pedido.valorTotal,
       pagamentoId: pedido.pagamentoId,
       status: res.status,
-      qrCode: dadosPix?.qr_code ?? null, // "copia e cola"
-      qrCodeBase64: dadosPix?.qr_code_base64 ?? null, // imagem do QR
+      qrCode: dadosPix?.qr_code ?? null,
+      qrCodeBase64: dadosPix?.qr_code_base64 ?? null,
       ticketUrl: dadosPix?.ticket_url ?? null,
     };
   }
