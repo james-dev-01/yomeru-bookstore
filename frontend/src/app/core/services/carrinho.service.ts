@@ -1,5 +1,6 @@
 import { inject, Injectable, computed, signal } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
+import { map, Observable, of, throwError } from "rxjs";
 import { Livro } from "../../models/livro.model";
 import { Pedido } from "../../models/pedido.model";
 import { environment } from "../../../environments/environment";
@@ -126,14 +127,49 @@ export class CarrinhoService {
     this.formaPagamento.set(forma);
   }
 
-  // Por enquanto continua igual. No passo 7 (pedidos) ele vai salvar o pedido na API.
-  finalizarCompra(): Pedido {
+  // NOVO: com login, o pedido é criado NA API (preço, frete e estoque são conferidos lá).
+  // A tela precisa "esperar" a resposta, por isso devolve um Observable.
+  finalizarCompra(): Observable<Pedido> {
     const forma = this.formaPagamento();
 
     if (!forma) {
-      throw new Error('Não é possível finalizar a compra sem uma forma de pagamento selecionada.');
+      return throwError(() => new Error('Não é possível finalizar a compra sem uma forma de pagamento selecionada.'));
     }
 
+    // Sem login: continua o jeito antigo, só no navegador
+    if (!this.estaLogado()) {
+      return of(this.finalizarCompraLocal(forma));
+    }
+
+    const livrosComprados = this.itensCarrinho().filter(l => this.ehLivroDoBanco(l.id));
+    const livrosDoGoogle = this.itensCarrinho().filter(l => !this.ehLivroDoBanco(l.id));
+
+    return this.http.post<any>(`${environment.apiUrl}/pedidos`, { formaPagamento: forma }).pipe(
+      map((doc) => {
+        // Traduz o pedido da API para o formato que a tela de confirmação usa
+        const pedido: Pedido = {
+          numero: doc.numero,
+          itens: livrosComprados,
+          subtotal: doc.subtotal,
+          frete: doc.frete,
+          total: doc.valorTotal,
+          data: new Date(doc.dataPedido),
+          formaPagamento: doc.formaPagamento,
+        };
+
+        this.ultimoPedido.set(pedido);
+        // A API já esvaziou o carrinho no banco. Aqui só sobram os livros do Google Books.
+        this.itensCarrinho.set(livrosDoGoogle);
+        this.persistirCarrinho();
+        this.formaPagamento.set(null);
+
+        return pedido;
+      })
+    );
+  }
+
+  // O jeito antigo (sem login): o pedido só existe no navegador
+  private finalizarCompraLocal(forma: 'credito' | 'debito' | 'pix'): Pedido {
     const pedido: Pedido = {
       numero: this.gerarNumeroPedido(),
       itens: this.itensCarrinho(),

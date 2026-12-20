@@ -18,6 +18,7 @@ export class Pagamento implements OnInit {
 
   total = this.carrinhoService.total;
   formaSelecionada = signal<FormaPagamento | null>(null);
+  enviando = signal(false); // evita clicar 2 vezes e criar 2 pedidos
 
   ngOnInit() {
     if (this.carrinhoService.itensCarrinho().length === 0) {
@@ -31,10 +32,26 @@ export class Pagamento implements OnInit {
 
   confirmarPagamento() {
     const forma = this.formaSelecionada();
-    if (!forma) return;
+    if (!forma || this.enviando()) return;
 
+    this.enviando.set(true);
     this.carrinhoService.definirFormaPagamento(forma);
-    this.carrinhoService.finalizarCompra();
-    this.router.navigate(['/pedido-confirmado']);
+
+    // Agora espera a resposta da API antes de ir para a confirmação
+    this.carrinhoService.finalizarCompra().subscribe({
+      next: () => {
+        this.enviando.set(false);
+        this.router.navigate(['/pedido-confirmado']);
+      },
+      error: (erro) => {
+        this.enviando.set(false);
+        const mensagem = erro.error?.message ?? erro.message;
+        alert(
+          Array.isArray(mensagem)
+            ? mensagem.join(', ')
+            : mensagem || 'Não foi possível finalizar a compra. Tente novamente.'
+        );
+      }
+    });
   }
 }
