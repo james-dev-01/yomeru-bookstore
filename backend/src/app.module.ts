@@ -7,7 +7,8 @@ import { LivrosModule } from './livros/livros.module';
 import { AvaliacoesModule } from './avaliacoes/avaliacoes.module';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
-import { FavoritosModule } from './favoritos/favoritos.module'; 
+import { FavoritosModule } from './favoritos/favoritos.module';
+import { CarrinhoModule } from './carrinho/carrinho.module'; // 👈 novo
 
 @Module({
   imports: [
@@ -22,7 +23,8 @@ import { FavoritosModule } from './favoritos/favoritos.module';
     AvaliacoesModule,
     UsersModule,
     AuthModule,
-    FavoritosModule, // 👈 novo
+    FavoritosModule,
+    CarrinhoModule, // 👈 novo
   ],
   controllers: [AppController],
   providers: [AppService],
