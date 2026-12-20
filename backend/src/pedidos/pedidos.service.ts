@@ -148,4 +148,4 @@ export class PedidosService {
   private arredondar(valor: number) {
     return Math.round(valor * 100) / 100;
   }
-
+}
