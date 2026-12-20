@@ -7,6 +7,7 @@ import { LivrosModule } from './livros/livros.module';
 import { AvaliacoesModule } from './avaliacoes/avaliacoes.module';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
+import { FavoritosModule } from './favoritos/favoritos.module'; 
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { AuthModule } from './auth/auth.module';
     AvaliacoesModule,
     UsersModule,
     AuthModule,
+    FavoritosModule, // 👈 novo
   ],
   controllers: [AppController],
   providers: [AppService],
