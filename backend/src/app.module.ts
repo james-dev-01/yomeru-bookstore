@@ -9,7 +9,8 @@ import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { FavoritosModule } from './favoritos/favoritos.module';
 import { CarrinhoModule } from './carrinho/carrinho.module';
-import { PedidosModule } from './pedidos/pedidos.module'; // 👈 novo
+import { PedidosModule } from './pedidos/pedidos.module';
+import { PagamentoModule } from './pagamento/pagamento.module';
 
 @Module({
   imports: [
@@ -26,7 +27,8 @@ import { PedidosModule } from './pedidos/pedidos.module'; // 👈 novo
     AuthModule,
     FavoritosModule,
     CarrinhoModule,
-    PedidosModule, 
+    PedidosModule,
+    PagamentoModule,
   ],
   controllers: [AppController],
   providers: [AppService],
