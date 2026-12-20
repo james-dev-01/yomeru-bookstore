@@ -116,6 +116,35 @@ export class PedidosService {
     return pedido;
   }
 
+  // Confirma o pagamento (Mercado Pago / Webhook) ou cancela e devolve o estoque
+  async atualizarStatusPagamento(
+    usuarioId: string,
+    id: string,
+    statusPagamento: 'pago' | 'cancelado',
+  ) {
+    const pedido = await this.buscarUm(usuarioId, id);
+
+    if (pedido.statusPagamento !== 'pendente') {
+      throw new BadRequestException(
+        `Este pedido já está com status "${pedido.statusPagamento}"`,
+      );
+    }
+
+    if (statusPagamento === 'cancelado') {
+      const LivroModel = this.pedidoModel.db.model('Livro');
+      for (const item of pedido.itens) {
+        await LivroModel.updateOne(
+          { _id: item.livroId, estoque: { $type: 'number' } },
+          { $inc: { estoque: item.quantidade } },
+        );
+      }
+    }
+
+    pedido.statusPagamento = statusPagamento;
+    await pedido.save();
+    return pedido;
+  }
+
   private arredondar(valor: number) {
     return Math.round(valor * 100) / 100;
   }
