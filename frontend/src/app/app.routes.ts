@@ -11,6 +11,7 @@ import { Hero } from './features/hero/hero';
 import { Favoritos } from './features/favoritos/favoritos';
 import { Perfil } from './features/perfil/perfil';
 import { Pagamento } from './features/pagamento/pagamento';
+import { PedidoStatus } from './features/pedido-status/pedido-status';
 import { NaoEncontrado } from './features/nao-encontrado/nao-encontrado';
 import { authGuard } from './core/auth-guard';
 import { adminGuard } from './core/admin-guard';
@@ -26,6 +27,8 @@ export const routes: Routes = [
   { path: 'sobre', component: Sobre },
   { path: 'perfil', component: Perfil, canActivate: [authGuard] },
   { path: 'pedido-confirmado', component: PedidoConfirmado, canActivate: [authGuard] },
+  // Volta do Mercado Pago: mostra o status do pagamento do pedido
+  { path: 'pedido/:id', component: PedidoStatus, canActivate: [authGuard] },
   { path: 'admin', component: Admin, canActivate: [adminGuard] },
   { path: 'acesso-negado', component: AcessoNegado },
   { path: '**', component: NaoEncontrado }
