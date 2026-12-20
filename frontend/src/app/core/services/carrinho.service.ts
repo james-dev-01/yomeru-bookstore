@@ -127,7 +127,7 @@ export class CarrinhoService {
     this.formaPagamento.set(forma);
   }
 
-  // NOVO: com login, o pedido é criado NA API (preço, frete e estoque são conferidos lá).
+  // Com login, o pedido é criado NA API (preço, frete e estoque são conferidos lá).
   // A tela precisa "esperar" a resposta, por isso devolve um Observable.
   finalizarCompra(): Observable<Pedido> {
     const forma = this.formaPagamento();
@@ -148,6 +148,7 @@ export class CarrinhoService {
       map((doc) => {
         // Traduz o pedido da API para o formato que a tela de confirmação usa
         const pedido: Pedido = {
+          id: doc._id, // 👈 NOVO: precisamos dele para o Mercado Pago
           numero: doc.numero,
           itens: livrosComprados,
           subtotal: doc.subtotal,
