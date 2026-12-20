@@ -13,9 +13,9 @@ import { Pedido, PedidoDocument } from '../pedidos/pedido.schema';
 @Injectable()
 export class PagamentoService {
   private readonly payment: Payment;
-  private readonly preference: Preference; // 👈 novo: Checkout Pro
+  private readonly preference: Preference;
   private readonly modoTeste: boolean;
-  private readonly frontUrl: string; // 👈 novo
+  private readonly frontUrl: string;
 
   constructor(
     @InjectModel(Pedido.name)
@@ -29,8 +29,6 @@ export class PagamentoService {
     }
 
     this.modoTeste = accessToken.startsWith('TEST-');
-
-    // Endereço do front, para o Mercado Pago devolver o cliente depois
     this.frontUrl = config.get<string>('FRONT_URL') ?? 'http://localhost:4200';
 
     const client = new MercadoPagoConfig({
@@ -38,10 +36,10 @@ export class PagamentoService {
       options: { timeout: 5000 },
     });
     this.payment = new Payment(client);
-    this.preference = new Preference(client); // 👈 novo
+    this.preference = new Preference(client);
   }
 
-  // 👇 NOVO: Checkout Pro. Cria a "preferência" e devolve o link de pagamento
+  // Checkout Pro: cria a "preferência" e devolve o link de pagamento
   async criarCheckout(usuarioId: string, pedidoId: string) {
     const pedido = await this.buscarPedidoDoUsuario(usuarioId, pedidoId);
 
@@ -65,7 +63,6 @@ export class PagamentoService {
             },
           ],
           external_reference: pedido.id, // liga o pagamento ao nosso pedido
-          // Para onde o Mercado Pago manda o cliente depois de pagar
           back_urls: {
             success: `${this.frontUrl}/pedido/${pedido.id}?pagamento=aprovado`,
             failure: `${this.frontUrl}/pedido/${pedido.id}?pagamento=recusado`,
@@ -86,12 +83,61 @@ export class PagamentoService {
       numero: pedido.numero,
       valorTotal: pedido.valorTotal,
       preferenciaId: res.id,
-      // No teste usamos o link "sandbox"
-      linkPagamento: this.modoTeste ? res.sandbox_init_point : res.init_point,
+      linkPagamento: res.init_point,
     };
   }
 
-  // Cria a cobrança Pix de um pedido do usuário logado (sandbox dá 500)
+  // 👇 NOVO: pergunta ao Mercado Pago se o pedido foi pago
+  async verificarPagamento(usuarioId: string, pedidoId: string) {
+    const pedido = await this.buscarPedidoDoUsuario(usuarioId, pedidoId);
+
+    // Já está pago ou cancelado? Não precisa perguntar de novo
+    if (pedido.statusPagamento !== 'pendente') {
+      return this.resumo(pedido);
+    }
+
+    let res: any;
+    try {
+      // Busca os pagamentos que têm o id do nosso pedido
+      res = await this.payment.search({
+        options: {
+          external_reference: pedido.id,
+          sort: 'date_created',
+          criteria: 'desc', // mais novo primeiro
+        },
+      });
+    } catch (erro: any) {
+      console.error('Erro do Mercado Pago:', erro?.message ?? erro);
+      console.error('Detalhes:', JSON.stringify(erro?.cause ?? erro, null, 2));
+      throw new BadGatewayException(
+        'Não foi possível consultar o Mercado Pago. Veja o terminal do back.',
+      );
+    }
+
+    const pagamentos: any[] = res?.results ?? [];
+
+    // Nenhum pagamento ainda: o cliente não pagou
+    if (pagamentos.length === 0) {
+      return this.resumo(pedido);
+    }
+
+    // Se tiver algum aprovado, usa ele. Senão, usa o mais novo.
+    const escolhido =
+      pagamentos.find((p) => p.status === 'approved') ?? pagamentos[0];
+
+    pedido.pagamentoId = String(escolhido.id);
+    pedido.statusMercadoPago = escolhido.status;
+
+    // Só o Mercado Pago dizendo "approved" deixa o pedido "pago"
+    if (escolhido.status === 'approved') {
+      pedido.statusPagamento = 'pago';
+    }
+
+    await pedido.save();
+    return this.resumo(pedido);
+  }
+
+  // Cria a cobrança Pix (sandbox dá 500, guardado para o futuro)
   async criarPix(usuarioId: string, email: string, pedidoId: string) {
     const pedido = await this.buscarPedidoDoUsuario(usuarioId, pedidoId);
 
@@ -143,6 +189,18 @@ export class PagamentoService {
       qrCode: dadosPix?.qr_code ?? null,
       qrCodeBase64: dadosPix?.qr_code_base64 ?? null,
       ticketUrl: dadosPix?.ticket_url ?? null,
+    };
+  }
+
+  // O que a rota de status devolve
+  private resumo(pedido: PedidoDocument) {
+    return {
+      pedidoId: pedido.id,
+      numero: pedido.numero,
+      valorTotal: pedido.valorTotal,
+      statusPagamento: pedido.statusPagamento, // nosso: pendente / pago / cancelado
+      statusMercadoPago: pedido.statusMercadoPago ?? null, // do MP: approved / in_process / rejected...
+      pagamentoId: pedido.pagamentoId ?? null,
     };
   }
 
