@@ -40,9 +40,9 @@
       </button>
     </div>
 
-    @if (formaSelecionada() === 'pix') {
+    @if (formaSelecionada()) {
       <p class="pagamento-nota">
-        A chave PIX será gerada na tela de confirmação do pedido.
+        Você será levado ao Mercado Pago para concluir o pagamento com segurança.
       </p>
     }
 
@@ -54,9 +54,9 @@
     <button
       type="button"
       class="btn-confirmar-pagamento"
-      [disabled]="!formaSelecionada()"
+      [disabled]="!formaSelecionada() || enviando()"
       (click)="confirmarPagamento()">
-      Confirmar pagamento
+      {{ enviando() ? 'Abrindo o Mercado Pago...' : 'Confirmar pagamento' }}
     </button>
   </div>
 </div>

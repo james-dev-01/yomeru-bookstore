@@ -48,6 +48,13 @@ export class Pedido {
   @Prop({ default: 'pendente', enum: ['pendente', 'pago', 'cancelado'] })
   statusPagamento: string;
 
+  // Dados do Mercado Pago (passo 8)
+  @Prop()
+  pagamentoId?: string;
+
+  @Prop()
+  statusMercadoPago?: string;
+
   @Prop({ default: Date.now })
   dataPedido: Date;
 }

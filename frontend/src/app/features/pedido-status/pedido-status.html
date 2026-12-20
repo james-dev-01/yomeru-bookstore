@@ -1,0 +1,77 @@
+<div class="status-container">
+  <div class="status-card">
+    @switch (situacao()) {
+
+      @case ('carregando') {
+        <div class="status-icone">⏳</div>
+        <h2>Verificando seu pagamento...</h2>
+        <p>Estamos consultando o Mercado Pago.</p>
+      }
+
+      @case ('aprovado') {
+        <div class="status-icone aprovado">✓</div>
+        <h2>Pagamento aprovado!</h2>
+        <p>Obrigado pela sua compra. Seu pedido já está confirmado.</p>
+      }
+
+      @case ('processando') {
+        <div class="status-icone processando">⏳</div>
+        <h2>Pagamento em processamento</h2>
+        <p>O Mercado Pago ainda está analisando o pagamento. Verifique de novo em alguns minutos.</p>
+        <button type="button" class="btn-secundario" (click)="verificar()">
+          Verificar de novo
+        </button>
+      }
+
+      @case ('recusado') {
+        <div class="status-icone recusado">✕</div>
+        <h2>Pagamento recusado</h2>
+        <p>O pagamento não foi aprovado. Você pode tentar de novo com outra forma de pagamento.</p>
+        <button
+          type="button"
+          class="btn-principal"
+          [disabled]="abrindoPagamento()"
+          (click)="pagarNovamente()">
+          {{ abrindoPagamento() ? 'Abrindo o Mercado Pago...' : 'Tentar pagar de novo' }}
+        </button>
+      }
+
+      @case ('cancelado') {
+        <div class="status-icone recusado">✕</div>
+        <h2>Pedido cancelado</h2>
+        <p>Este pedido foi cancelado.</p>
+      }
+
+      @case ('aguardando') {
+        <div class="status-icone">🕐</div>
+        <h2>Aguardando pagamento</h2>
+        <p>Ainda não recebemos o pagamento deste pedido.</p>
+        <button
+          type="button"
+          class="btn-principal"
+          [disabled]="abrindoPagamento()"
+          (click)="pagarNovamente()">
+          {{ abrindoPagamento() ? 'Abrindo o Mercado Pago...' : 'Pagar agora' }}
+        </button>
+      }
+
+      @case ('erro') {
+        <div class="status-icone recusado">!</div>
+        <h2>Não foi possível verificar</h2>
+        <p>{{ erro() }}</p>
+        <button type="button" class="btn-secundario" (click)="verificar()">
+          Tentar de novo
+        </button>
+      }
+    }
+
+    @if (status(); as s) {
+      <div class="status-resumo">
+        <span>Pedido {{ s.numero }}</span>
+        <strong>R$ {{ s.valorTotal | number:'1.2-2' }}</strong>
+      </div>
+    }
+
+    <a routerLink="/catalogo" class="link-voltar">Voltar ao catálogo</a>
+  </div>
+</div>
