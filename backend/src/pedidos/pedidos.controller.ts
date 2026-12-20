@@ -1,7 +1,17 @@
-import { Body, Controller, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { Request } from 'express';
 import { PedidosService } from './pedidos.service';
 import { CreatePedidoDto } from './dto/create-pedido.dto';
+import { AtualizarPagamentoDto } from './dto/atualizar-pagamento.dto';
 import { JwtAuthGuard, UsuarioDoToken } from '../auth/jwt-auth.guard';
 
 type RequestComUsuario = Request & { user: UsuarioDoToken };
@@ -24,5 +34,18 @@ export class PedidosController {
   @Get(':id')
   buscarUm(@Req() req: RequestComUsuario, @Param('id') id: string) {
     return this.pedidosService.buscarUm(req.user.sub, id);
+  }
+
+  @Patch(':id/pagamento')
+  atualizarPagamento(
+    @Req() req: RequestComUsuario,
+    @Param('id') id: string,
+    @Body() dto: AtualizarPagamentoDto,
+  ) {
+    return this.pedidosService.atualizarStatusPagamento(
+      req.user.sub,
+      id,
+      dto.statusPagamento,
+    );
   }
 }
