@@ -277,8 +277,9 @@ export class LivroService {
     } as Livro;
   }
 
-  // NOVO: traduz um livro do banco (formato da api yomeru) para o formato que o site usa
-  private mapearLivroDaApi(doc: any): Livro {
+  // NOVO: traduz um livro do banco (formato da api yomeru) para o formato que o site usa.
+  // Público para o FavoritosService (e depois o carrinho) também usarem.
+  mapearLivroDaApi(doc: any): Livro {
     return {
       id: doc._id,
       titulo: doc.titulo || TITULO_PADRAO,
