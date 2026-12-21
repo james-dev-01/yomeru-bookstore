@@ -29,51 +29,96 @@
     <h2 class="titulo-secao">{{ tituloSecao() }}</h2>
 
     @if (prateleiras().length > 0) {
-      <div class="prateleiras-lista">
-        @for (prateleira of prateleiras(); track prateleira.titulo) {
-          <article class="prateleira-estante">
-            <div class="prateleira-cabecalho">
-              <h3>{{ prateleira.titulo }}</h3>
-              <span class="prateleira-contador">{{ prateleira.livros.length }} título(s)</span>
+      <section class="vitrine-container">
+        @for (p of prateleiras(); track p.categoria) {
+          <div class="prateleira-bloco">
+            <div class="prateleira-topo">
+              <h2>{{ p.titulo }}</h2>
+              <span class="link-acao">{{ p.livros.length }} título(s)</span>
             </div>
 
-            <div class="lista-livros-container">
-              @for (livro of prateleira.livros; track livro.id) {
-                <div class="livro-card card-livro">
+            <div class="carrossel-stage">
+              <button type="button" class="seta-carrossel esq" (click)="prev(p)" aria-label="Anterior">
+                &#10094;
+              </button>
+
+              <div class="viewport-carrossel">
+                <div
+                  class="trilho-cards"
+                  [style.transform]="'translateX(-' + (indiceAtual(p) * 100) + '%)'"
+                >
+                  @for (livro of p.livros; track livro.id) {
+                    <article class="card-amazon">
+                      <div class="box-capa capa-catalogo">
+                        <button
+                          type="button"
+                          class="btn-favorito-capa"
+                          (click)="alternarFavorito(livro)"
+                          [attr.aria-label]="'Favoritar ' + livro.titulo"
+                        >
+                          {{ favoritosService.ehFavorito(livro.id) ? '💚' : '🤍' }}
+                        </button>
+                        <img
+                          [src]="livro.capa"
+                          [alt]="livro.titulo"
+                          loading="lazy"
+                          (click)="abrirLivro(livro)"
+                          style="cursor: pointer;"
+                        />
+                      </div>
+
+                      <div class="info-livro">
+                        <h3
+                          class="titulo-livro"
+                          [title]="livro.titulo"
+                          (click)="abrirLivro(livro)"
+                          style="cursor: pointer;"
+                        >
+                          {{ livro.titulo }}
+                        </h3>
+
+                        <p class="tipo-edicao">{{ livro.autor }} · {{ livro.categoria }}</p>
+
+                        @if ((livro.estoque ?? 0) > 0 && (livro.estoque ?? 0) <= 5) {
+                          <span class="badge-oferta">Últimas unidades</span>
+                        }
+
+                        <div class="preco-bloco">
+                          <span class="moeda">R$</span>
+                          <span class="reais">{{ inteiro(livro.preco) }}</span>
+                          <span class="centavos">{{ centavos(livro.preco) }}</span>
+                        </div>
+
+                        <button type="button" class="btn-add" (click)="adicionarNoCarrinho(livro)">
+                          Adicionar
+                        </button>
+                      </div>
+                    </article>
+                  }
+                </div>
+              </div>
+
+              <button type="button" class="seta-carrossel dir" (click)="next(p)" aria-label="Próximo">
+                &#10095;
+              </button>
+            </div>
+
+            @if (totalPaginas(p) > 1) {
+              <div class="indicadores-pagina" role="tablist" [attr.aria-label]="'Páginas de ' + p.titulo">
+                @for (pg of [].constructor(totalPaginas(p)); track $index) {
                   <button
                     type="button"
-                    class="btn-favorito"
-                    [class.ativo]="favoritosService.ehFavorito(livro.id)"
-                    (click)="alternarFavorito(livro)"
-                  >
-                    {{ favoritosService.ehFavorito(livro.id) ? '💚' : '🤍' }}
-                  </button>
-
-                  <img
-                    [src]="livro.capa"
-                    [alt]="livro.titulo"
-                    [routerLink]="['/livro', livro.id]"
-                    style="cursor: pointer;"
-                  />
-
-                  <h3>{{ livro.titulo }}</h3>
-                  <p class="autor">{{ livro.autor }}</p>
-
-                  <p class="sinopse-livro">{{ livro.sinopse | slice:0:100 }}...</p>
-
-                  <p class="preco preco-destaque">R$ {{ livro.preco }}</p>
-
-                  <button type="button" class="btn-comprar" (click)="adicionarNoCarrinho(livro)">
-                    Adicionar ao carrinho
-                  </button>
-                </div>
-              }
-            </div>
-
-            <div class="prateleira-base" aria-hidden="true"></div>
-          </article>
+                    class="ponto-pagina"
+                    [class.ativo]="indiceAtual(p) === $index"
+                    (click)="goToPage(p, $index)"
+                    [attr.aria-label]="'Página ' + ($index + 1)"
+                  ></button>
+                }
+              </div>
+            }
+          </div>
         }
-      </div>
+      </section>
     } @else {
       <p class="mensagem-status">Nenhum livro encontrado.</p>
     }

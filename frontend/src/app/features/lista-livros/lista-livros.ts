@@ -1,7 +1,6 @@
 import { Component, inject, OnInit, signal, computed, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink, Router, ActivatedRoute } from '@angular/router';
-import { SlicePipe } from '@angular/common';
+import { Router, ActivatedRoute } from '@angular/router';
 import { LivroService } from '../../core/livro.service';
 import { CarrinhoService } from '../../core/services/carrinho.service';
 import { FavoritosService } from '../../core/services/favoritos.service';
@@ -27,9 +26,10 @@ const GRUPO_OUTROS = 'Outros títulos';
 @Component({
   selector: 'app-lista-livros',
   standalone: true,
-  imports: [RouterLink, SlicePipe],
+  imports: [],
   templateUrl: './lista-livros.html',
-  styleUrl: './lista-livros.css',
+  // Usa o CSS do catálogo + o CSS das prateleiras da home (mesmo visual)
+  styleUrls: ['./lista-livros.css', '../prateleiras/prateleiras.css'],
 })
 export class ListaLivrosComponent implements OnInit {
   livroService = inject(LivroService);
@@ -40,9 +40,11 @@ export class ListaLivrosComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private destroyRef = inject(DestroyRef);
 
-  termoBusca = signal<string>('');     // o que está digitado na caixa
-  termoAplicado = signal<string>('');  // a busca que está valendo (depois do Enter/Buscar)
+  readonly itensPorPagina = 6;
+
+  termoAplicado = signal<string>('');      // busca que veio do header (?q=...)
   categoriaAtiva = signal<string>('Todas');
+  indices = signal<Record<string, number>>({}); // página atual de cada carrossel
 
   // Chips: "Todas" + os grupos que têm livros
   categoriasDisponiveis = computed(() => {
@@ -80,11 +82,7 @@ export class ListaLivrosComponent implements OnInit {
     const ordem = [...GRUPOS.map((g) => g.titulo), GRUPO_OUTROS];
     return ordem
       .filter((titulo) => agrupado.has(titulo))
-      .map((titulo) => ({
-        titulo: `Prateleira • ${titulo}`,
-        categoria: titulo,
-        livros: agrupado.get(titulo)!,
-      }));
+      .map((titulo) => ({ titulo, categoria: titulo, livros: agrupado.get(titulo)! }));
   });
 
   tituloSecao = computed(() => {
@@ -98,12 +96,11 @@ export class ListaLivrosComponent implements OnInit {
     // Sempre lê do nosso banco (api yomeru)
     this.livroService.buscarVitrinePrincipal();
 
-    // Se vier ?q=algo na URL, já começa buscando
+    // A busca do header chega aqui como ?q=algo
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const termo = params.get('q')?.trim() ?? '';
-      this.termoBusca.set(termo);
-      this.termoAplicado.set(termo);
+      this.termoAplicado.set(params.get('q')?.trim() ?? '');
       this.categoriaAtiva.set('Todas');
+      this.indices.set({});
     });
   }
 
@@ -114,16 +111,50 @@ export class ListaLivrosComponent implements OnInit {
 
   selecionarCategoriaLocal(categoria: string): void {
     this.categoriaAtiva.set(categoria);
-  }
-
-  buscar() {
-    this.termoAplicado.set(this.termoBusca().trim());
-    this.categoriaAtiva.set('Todas');
+    this.indices.set({}); // volta todos os carrosséis para a página 1
   }
 
   limparBusca() {
-    this.termoBusca.set('');
-    this.termoAplicado.set('');
+    this.router.navigate(['/catalogo']);
+  }
+
+  // ---------- Carrossel (setas e bolinhas) ----------
+  totalPaginas(p: PrateleiraLivros): number {
+    return Math.max(1, Math.ceil(p.livros.length / this.itensPorPagina));
+  }
+
+  indiceAtual(p: PrateleiraLivros): number {
+    const idx = this.indices()[p.categoria] ?? 0;
+    return Math.min(idx, this.totalPaginas(p) - 1);
+  }
+
+  next(p: PrateleiraLivros): void {
+    const total = this.totalPaginas(p);
+    this.indices.update((a) => ({ ...a, [p.categoria]: (this.indiceAtual(p) + 1) % total }));
+  }
+
+  prev(p: PrateleiraLivros): void {
+    const total = this.totalPaginas(p);
+    this.indices.update((a) => ({ ...a, [p.categoria]: (this.indiceAtual(p) - 1 + total) % total }));
+  }
+
+  goToPage(p: PrateleiraLivros, pagina: number): void {
+    this.indices.update((a) => ({ ...a, [p.categoria]: pagina }));
+  }
+
+  // ---------- Preço no estilo R$ 45,90 ----------
+  inteiro(preco: string | number): number {
+    return Math.floor(Number(preco));
+  }
+
+  centavos(preco: string | number): string {
+    const n = Number(preco);
+    return Math.round((n - Math.floor(n)) * 100).toString().padStart(2, '0');
+  }
+
+  // ---------- Ações ----------
+  abrirLivro(livro: Livro): void {
+    this.router.navigate(['/livro', livro.id]);
   }
 
   adicionarNoCarrinho(livro: Livro) {
