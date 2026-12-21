@@ -1,0 +1,100 @@
+<section class="vitrine-container">
+  @for (p of prateleiras; track p.id) {
+    <div
+      class="prateleira-bloco"
+      [id]="p.id"
+      (mouseenter)="stopAutoPlay(p.id)"
+      (mouseleave)="startAutoPlay(p.id)"
+    >
+      <div class="prateleira-topo">
+        <h2>{{ p.titulo }}</h2>
+        <a href="javascript:void(0)" class="link-acao">{{ p.linkTexto }} &rsaquo;</a>
+      </div>
+
+      <div class="carrossel-stage">
+        <button
+          type="button"
+          class="seta-carrossel esq"
+          (click)="prev(p)"
+          aria-label="Anterior"
+        >
+          &#10094;
+        </button>
+
+        <div class="viewport-carrossel">
+          <div
+            class="trilho-cards"
+            [style.transform]="'translateX(-' + (indiceAtual(p.id) * 100) + '%)'"
+          >
+            @for (livro of p.livros; track livro.id) {
+              <article class="card-amazon">
+                <div class="box-capa">
+                  <img [src]="livro.capa" [alt]="livro.titulo" loading="lazy" />
+                </div>
+
+                <div class="info-livro">
+                  <h3 class="titulo-livro" [title]="livro.titulo">{{ livro.titulo }}</h3>
+
+                  <div class="linha-avaliacao">
+                    <span class="nota-num">{{ livro.nota | number:'1.1-1' }}</span>
+                    <span class="estrelas-box" aria-hidden="true">
+                      @for (_ of estrelasCheias(livro.nota); track $index) {
+                        <span class="estrela-ativa">&#9733;</span>
+                      }
+                      @for (_ of estrelasVazias(livro.nota); track $index) {
+                        <span class="estrela-vazia">&#9733;</span>
+                      }
+                    </span>
+                    <span class="qtd-avaliacoes">{{ livro.avaliacoes }}</span>
+                  </div>
+
+                  <p class="tipo-edicao">{{ livro.formato }}</p>
+
+                  @if (livro.selo) {
+                    <span class="badge-oferta">{{ livro.selo }}</span>
+                  }
+
+                  <div class="preco-bloco">
+                    <span class="moeda">R$</span>
+                    <span class="reais">{{ inteiro(livro.preco) }}</span>
+                    <span class="centavos">{{ centavos(livro.preco) }}</span>
+                    @if (livro.precoAntigo) {
+                      <span class="preco-de">R$ {{ livro.precoAntigo | number:'1.2-2' }}</span>
+                    }
+                  </div>
+
+                  <button type="button" class="btn-add" (click)="adicionar(livro)">
+                    Adicionar
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="seta-carrossel dir"
+          (click)="next(p)"
+          aria-label="Próximo"
+        >
+          &#10095;
+        </button>
+      </div>
+
+      @if (totalPaginas(p) > 1) {
+        <div class="indicadores-pagina" role="tablist" [attr.aria-label]="'Páginas de ' + p.titulo">
+          @for (pg of [].constructor(totalPaginas(p)); track $index) {
+            <button
+              type="button"
+              class="ponto-pagina"
+              [class.ativo]="indiceAtual(p.id) === $index"
+              (click)="goToPage(p.id, $index)"
+              [attr.aria-label]="'Página ' + ($index + 1)"
+            ></button>
+          }
+        </div>
+      }
+    </div>
+  }
+</section>

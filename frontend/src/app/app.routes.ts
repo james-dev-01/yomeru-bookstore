@@ -7,7 +7,7 @@ import { PedidoConfirmado } from './features/pedido-confirmado/pedido-confirmado
 import { Admin } from './features/admin/admin';
 import { AcessoNegado } from './features/acesso-negado/acesso-negado';
 import { Login } from './features/login/login';
-import { Hero } from './features/hero/hero';
+import { Home } from './features/home/home';
 import { Favoritos } from './features/favoritos/favoritos';
 import { Perfil } from './features/perfil/perfil';
 import { Pagamento } from './features/pagamento/pagamento';
@@ -17,7 +17,8 @@ import { authGuard } from './core/auth-guard';
 import { adminGuard } from './core/admin-guard';
 
 export const routes: Routes = [
-  { path: '', component: Hero },
+  // Página inicial: hero + prateleiras (do Arthur)
+  { path: '', component: Home },
   { path: 'catalogo', component: ListaLivrosComponent },
   { path: 'login', component: Login },
   { path: 'carrinho', component: CarrinhoComponent, canActivate: [authGuard] },
