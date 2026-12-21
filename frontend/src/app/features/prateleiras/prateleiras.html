@@ -8,7 +8,7 @@
     >
       <div class="prateleira-topo">
         <h2>{{ p.titulo }}</h2>
-        <a href="javascript:void(0)" class="link-acao">{{ p.linkTexto }} &rsaquo;</a>
+        <a href="javascript:void(0)" class="link-acao" (click)="irParaCatalogo()">{{ p.linkTexto }} &rsaquo;</a>
       </div>
 
       <div class="carrossel-stage">
@@ -28,25 +28,19 @@
           >
             @for (livro of p.livros; track livro.id) {
               <article class="card-amazon">
-                <div class="box-capa">
+                <div class="box-capa" (click)="abrirLivro(livro)" style="cursor: pointer;">
                   <img [src]="livro.capa" [alt]="livro.titulo" loading="lazy" />
                 </div>
 
                 <div class="info-livro">
-                  <h3 class="titulo-livro" [title]="livro.titulo">{{ livro.titulo }}</h3>
-
-                  <div class="linha-avaliacao">
-                    <span class="nota-num">{{ livro.nota | number:'1.1-1' }}</span>
-                    <span class="estrelas-box" aria-hidden="true">
-                      @for (_ of estrelasCheias(livro.nota); track $index) {
-                        <span class="estrela-ativa">&#9733;</span>
-                      }
-                      @for (_ of estrelasVazias(livro.nota); track $index) {
-                        <span class="estrela-vazia">&#9733;</span>
-                      }
-                    </span>
-                    <span class="qtd-avaliacoes">{{ livro.avaliacoes }}</span>
-                  </div>
+                  <h3
+                    class="titulo-livro"
+                    [title]="livro.titulo"
+                    (click)="abrirLivro(livro)"
+                    style="cursor: pointer;"
+                  >
+                    {{ livro.titulo }}
+                  </h3>
 
                   <p class="tipo-edicao">{{ livro.formato }}</p>
 

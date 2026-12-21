@@ -217,12 +217,17 @@ export class Prateleiras implements OnDestroy {
     return Array.from({ length: Math.max(0, 5 - Math.round(nota)) }, (_, i) => i);
   }
 
+  // Leva para a página do catálogo
+  irParaCatalogo(): void {
+    this.router.navigate(['/catalogo']);
+  }
+
   // Abre a página de detalhe do livro
   abrirLivro(livro: LivroVitrine): void {
     this.router.navigate(['/livro', livro.id]);
   }
 
-  // Agora adiciona no carrinho de verdade (API), igual ao catálogo
+  // Adiciona no carrinho de verdade (API), igual ao catálogo
   adicionar(livro: LivroVitrine): void {
     if (!localStorage.getItem(CHAVE_TOKEN)) {
       this.router.navigate(['/login']);
