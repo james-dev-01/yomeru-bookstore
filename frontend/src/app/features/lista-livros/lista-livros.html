@@ -1,15 +1,4 @@
 <section id="vitrine-prateleiras" class="vitrine-wrapper">
-  <div class="barra-busca">
-    <input
-      type="text"
-      placeholder="Buscar por título, autor ou categoria..."
-      [value]="termoBusca()"
-      (input)="termoBusca.set($any($event.target).value)"
-      (keyup.enter)="buscar()"
-    />
-    <button type="button" (click)="buscar()">Buscar</button>
-  </div>
-
   @if (categoriasDisponiveis().length > 1) {
     <div class="chips-prateleira" aria-label="Filtrar prateleiras por categoria">
       @for (cat of categoriasDisponiveis(); track cat) {
