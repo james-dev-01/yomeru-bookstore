@@ -5,14 +5,17 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: var(--fonte-textos);
 }
 
+/* Caixa de cada prateleira: escura à noite, branca de dia */
 .prateleira-bloco {
-  background: #ffffff;
-  border-radius: 6px;
+  background: var(--bg-cards);
+  border: 1px solid var(--borda-card);
+  border-radius: var(--raio-md);
   padding: 20px 22px 18px;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--sombra-card);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .prateleira-topo {
@@ -24,17 +27,19 @@
 }
 
 .prateleira-topo h2 {
+  font-family: var(--fonte-titulos);
   font-size: 1.3rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--texto-principal);
   margin: 0;
 }
 
 .link-acao {
   font-size: 0.88rem;
   font-weight: 600;
-  color: #0f5132;
+  color: var(--cor-primaria);
   text-decoration: none;
+  cursor: pointer;
 }
 
 .link-acao:hover {
@@ -58,7 +63,7 @@
   will-change: transform;
 }
 
-/* Padrão mais quadrado / compacto estilo vitrine Amazon */
+/* 6 livros por "página" do carrossel */
 .card-amazon {
   flex: 0 0 calc(100% / 6);
   max-width: calc(100% / 6);
@@ -68,12 +73,13 @@
   flex-direction: column;
 }
 
+/* Moldura da capa */
 .box-capa {
   width: 100%;
   aspect-ratio: 1 / 1.08;
-  background: #f8fafc;
-  border: 1px solid #e5e7eb;
-  border-radius: 4px;
+  background: var(--bg-prateleira);
+  border: 1px solid var(--borda-card);
+  border-radius: var(--raio-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,47 +106,19 @@
 .titulo-livro {
   font-size: 0.86rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--texto-principal);
   margin: 0;
   line-height: 1.25;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.linha-avaliacao {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.75rem;
-  line-height: 1.2;
-}
-
-.nota-num {
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.estrelas-box {
-  letter-spacing: -1px;
-}
-
-.estrela-ativa {
-  color: #f59e0b;
-}
-
-.estrela-vazia {
-  color: #d1d5db;
-}
-
-.qtd-avaliacoes {
-  color: #4b5563;
-}
-
 .tipo-edicao {
   font-size: 0.74rem;
-  color: #4b5563;
+  color: var(--texto-secundario);
   margin: 0;
 }
 
@@ -155,12 +133,13 @@
   margin-top: 1px;
 }
 
+/* Preço: verde neon à noite, escuro de dia */
 .preco-bloco {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: 2px;
-  color: #0f172a;
+  color: var(--cor-preco);
   font-weight: 800;
   margin-top: 2px;
 }
@@ -179,46 +158,48 @@
 .preco-de {
   font-size: 0.72rem;
   font-weight: 400;
-  color: #6b7280;
+  color: var(--texto-secundario);
   text-decoration: line-through;
   margin-left: 4px;
 }
 
 .btn-add {
   margin-top: auto;
-  padding-top: 6px;
   width: 100%;
   padding: 7px 8px;
   border: none;
-  border-radius: 4px;
-  background: #14532d;
-  color: #ffffff;
+  border-radius: var(--raio-sm);
+  background: var(--cor-primaria);
+  color: var(--texto-botao);
   font-weight: 700;
   font-size: 0.8rem;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .btn-add:hover {
-  background: #166534;
+  background: var(--cor-primaria-hover);
 }
 
+/* Setas ‹ › do carrossel */
 .seta-carrossel {
   position: absolute;
   top: 92px;
   z-index: 10;
   width: 34px;
   height: 54px;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.96);
-  color: #0f172a;
+  border: 1px solid var(--borda-card);
+  border-radius: var(--raio-sm);
+  background: var(--bg-cards);
+  color: var(--texto-principal);
   font-size: 1.05rem;
   cursor: pointer;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--sombra-card);
 }
 
 .seta-carrossel:hover {
-  background: #f1f5f9;
+  background: var(--bg-prateleira);
+  border-color: var(--cor-primaria);
 }
 
 .seta-carrossel.esq {
@@ -229,6 +210,7 @@
   right: 2px;
 }
 
+/* Bolinhas de página */
 .indicadores-pagina {
   display: flex;
   justify-content: center;
@@ -242,14 +224,14 @@
   border-radius: 999px;
   border: none;
   padding: 0;
-  background: #cbd5e1;
+  background: var(--borda-prateleira);
   cursor: pointer;
   transition: width 0.25s ease, background-color 0.25s ease;
 }
 
 .ponto-pagina.ativo {
   width: 20px;
-  background: #14532d;
+  background: var(--cor-primaria);
 }
 
 @media (max-width: 1100px) {
