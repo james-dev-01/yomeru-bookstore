@@ -22,6 +22,7 @@ async function bootstrap() {
     .setDescription('API do e-commerce de livros, mangás e manhwas Yomeru')
     .setVersion('1.0')
     .addBearerAuth() // botão "Authorize" para colar o token JWT
+    .addSecurityRequirements('bearer') // envia o token em todas as rotas
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
