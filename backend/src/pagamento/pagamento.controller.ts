@@ -27,7 +27,7 @@ export class PagamentoController {
     return this.pagamentoService.criarCheckout(req.user.sub, body?.pedidoId);
   }
 
-  // 👇 NOVO: confere no Mercado Pago se o pedido foi pago
+  // Confere no Mercado Pago se o pedido foi pago
   @Get('status/:pedidoId')
   verificarPagamento(
     @Req() req: RequestComUsuario,
@@ -36,15 +36,7 @@ export class PagamentoController {
     return this.pagamentoService.verificarPagamento(req.user.sub, pedidoId);
   }
 
-  @Post('pix')
-  criarPix(
-    @Req() req: RequestComUsuario,
-    @Body() body: { pedidoId: string },
-  ) {
-    return this.pagamentoService.criarPix(
-      req.user.sub,
-      req.user.email,
-      body?.pedidoId,
-    );
-  }
+  // Rota POST /pagamento/pix desligada: o Pix pela API de Payments
+  // dá erro no sandbox do Mercado Pago. Usamos o Checkout Pro.
+  // O método criarPix continua no service, caso precise no futuro.
 }
