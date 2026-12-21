@@ -1,3 +1,7 @@
+.vitrine-wrapper {
+  padding-bottom: 48px;
+}
+
 .barra-busca {
   display: flex;
   gap: 12px;
@@ -6,28 +10,28 @@
 
 .barra-busca input {
   flex: 1;
-  background-color: var(--bg-cards);
-  border: 1px solid var(--borda-card, #2a3344);
+  background-color: var(--bg-cards, #161d2b);
+  border: 1px solid var(--borda-card, #232c3d);
   border-radius: 10px;
   padding: 14px 18px;
-  color: var(--texto-principal);
+  color: var(--texto-principal, #f8fafc);
   font-size: 0.95rem;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .barra-busca input::placeholder {
-  color: var(--texto-secundario);
+  color: var(--texto-secundario, #94a3b8);
 }
 
 .barra-busca input:focus {
   outline: none;
-  border-color: var(--cor-destaque, #00e676);
-  box-shadow: 0 0 0 3px rgba(0, 230, 118, 0.15);
+  border-color: var(--cor-primaria, #00e676);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
 }
 
 .barra-busca button {
-  background-color: var(--cor-destaque);
-  color: var(--bg-principal);
+  background-color: var(--cor-primaria, #00e676);
+  color: var(--texto-botao, #0b0e14);
   border: none;
   border-radius: 10px;
   padding: 0 28px;
@@ -37,32 +41,39 @@
 }
 
 .barra-busca button:hover {
-  background-color: var(--cor-destaque-hover);
+  background-color: var(--cor-primaria-hover, #00c862);
   transform: translateY(-1px);
 }
 
-.filtros-categoria {
+.chips-prateleira {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 18px 24px 0;
+  gap: 10px;
+  padding: 16px 24px 0;
 }
 
-.filtros-categoria button {
-  background: transparent;
-  border: 1px solid var(--texto-secundario);
-  color: var(--texto-secundario);
+.chip-categoria {
+  background: var(--bg-cards, #161d2b);
+  border: 1px solid var(--borda-card, #232c3d);
+  color: var(--texto-secundario, #94a3b8);
   border-radius: 20px;
-  padding: 8px 18px;
-  font-size: 0.9rem;
+  padding: 8px 16px;
+  font-size: 0.88rem;
+  font-weight: 500;
   cursor: pointer;
   transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
-.filtros-categoria button:hover {
-  border-color: var(--cor-destaque);
-  color: var(--cor-destaque);
-  background-color: rgba(0, 230, 118, 0.08);
+.chip-categoria:hover {
+  border-color: var(--cor-primaria, #00e676);
+  color: var(--cor-primaria, #00e676);
+}
+
+.chip-categoria.ativa {
+  background-color: var(--cor-primaria, #00e676);
+  border-color: var(--cor-primaria, #00e676);
+  color: var(--texto-botao, #0b0e14);
+  font-weight: 700;
 }
 
 .titulo-secao {
@@ -70,25 +81,71 @@
   margin: 28px 0 0;
   font-size: 1.5rem;
   font-family: var(--fonte-titulos, 'Poppins', sans-serif);
-  font-weight: 500;
+  font-weight: 700;
+  color: var(--texto-principal, #f8fafc);
 }
 
 .mensagem-status {
   padding: 24px;
-  color: var(--texto-secundario);
+  color: var(--texto-secundario, #94a3b8);
   text-align: center;
 }
 
 .mensagem-status.erro {
-  color: #FF6B6B;
+  color: #ef4444;
+}
+
+.prateleiras-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 20px 24px 0;
+}
+
+.prateleira-estante {
+  background-color: var(--bg-prateleira, #111724);
+  border: 1px solid var(--borda-prateleira, #243046);
+  border-radius: 16px;
+  padding: 20px 20px 12px;
+  box-shadow: var(--sombra-prateleira, 0 10px 28px rgba(0, 0, 0, 0.3));
+}
+
+.prateleira-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--borda-card, #232c3d);
+}
+
+.prateleira-cabecalho h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--texto-principal, #f8fafc);
+}
+
+.prateleira-contador {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--texto-secundario, #94a3b8);
 }
 
 .lista-livros-container {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 24px;
-  padding: 24px;
-  align-items: start;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.prateleira-base {
+  height: 10px;
+  margin-top: 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, var(--borda-prateleira, #243046) 50%, transparent 100%);
+  opacity: 0.75;
 }
 
 .livro-card {
@@ -100,18 +157,20 @@
   border-radius: 14px;
   padding: 14px;
   overflow: hidden;
+  box-shadow: var(--sombra-card, 0 8px 24px rgba(0, 0, 0, 0.35));
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .livro-card:hover {
   transform: translateY(-6px);
-  border-color: rgba(0, 230, 118, 0.4);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), 0 0 20px rgba(0, 230, 118, 0.12);
+  border-color: var(--borda-hover, #00e676);
+  box-shadow: var(--sombra-hover, 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 230, 118, 0.14));
 }
 
 .livro-card img {
   width: 100%;
-  height: 260px;
+  height: auto;
+  aspect-ratio: 2 / 3;
   object-fit: cover;
   border-radius: 10px;
   display: block;
@@ -124,19 +183,24 @@
 }
 
 .livro-card h3 {
-  font-size: 1rem;
+  font-size: 0.95rem;
   margin: 0 0 4px;
   line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.7em;
 }
 
 .livro-card .autor {
-  color: var(--texto-secundario);
+  color: var(--texto-secundario, #94a3b8);
   font-size: 0.85rem;
   margin: 0 0 8px;
 }
 
 .livro-card .sinopse-livro {
-  color: var(--texto-secundario);
+  color: var(--texto-secundario, #94a3b8);
   font-size: 0.85rem;
   line-height: 1.4;
   height: 3.9em;
@@ -147,10 +211,10 @@
 }
 
 .livro-card .preco {
-  margin: 12px 0 12px;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--cor-destaque, #00e676);
+  margin: auto 0 12px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--cor-preco, #00e676);
 }
 
 .livro-card button {
@@ -159,11 +223,11 @@
 
 .livro-card .btn-comprar {
   background-color: var(--cor-destaque, #00e676);
-  color: var(--bg-principal, #04342c);
+  color: var(--texto-botao, #0b0e14);
   border: none;
   border-radius: 8px;
   padding: 12px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
@@ -179,9 +243,9 @@
   right: 0.75rem;
   width: 36px;
   height: 36px;
-  background: rgba(11, 14, 20, 0.75);
+  background: rgba(15, 23, 42, 0.75);
   backdrop-filter: blur(4px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 50%;
   font-size: 1.1rem;
   cursor: pointer;
@@ -194,24 +258,5 @@
 
 .livro-card .btn-favorito:hover {
   transform: scale(1.15);
-  background: rgba(11, 14, 20, 0.9);
-}
-
-.badge-promocao {
-  display: inline-block;
-  background: #FF4757;
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 12px;
-  margin-bottom: 4px;
-}
-
-.preco-riscado {
-  text-decoration: line-through;
-  color: var(--texto-secundario);
-  font-size: 0.85rem;
-  font-weight: 400;
-  margin-right: 6px;
+  background: rgba(15, 23, 42, 0.92);
 }
