@@ -1,37 +1,63 @@
+<div class="top-bar">
+  Frete grátis nas compras acima de <strong>R$ 99,90</strong>
+</div>
+
 <header class="navbar">
+  <div class="navbar-principal container">
     <div class="logo">
-        <a routerLink="/">yomeru</a>
+      <a routerLink="/">yomeru</a>
     </div>
+
+    <form class="search-bar" role="search" (submit)="buscar($event)">
+      <input
+        type="text"
+        name="busca"
+        placeholder="Busque por título, autor ou categoria..."
+        aria-label="Buscar livros"
+        [value]="termoBusca()"
+        (input)="termoBusca.set($any($event.target).value)"
+      />
+      <button type="submit">Buscar</button>
+    </form>
+
     <nav class="nav-links">
-        <a routerLink="/catalogo" routerLinkActive="link-ativo">Catálogo</a>
-        <a routerLink="/sobre" routerLinkActive="link-ativo">Sobre</a>
+      <button
+        type="button"
+        class="btn-tema"
+        (click)="alternarTema.emit()"
+        [attr.aria-label]="tema() === 'noite' ? 'Mudar para modo Dia' : 'Mudar para modo Noite'"
+      >
+        {{ tema() === 'noite' ? '☀️ Dia' : '🌙 Noite' }}
+      </button>
 
-        @if (usuarioLogado()) {
-            <a routerLink="/favoritos" routerLinkActive="link-ativo" class="btn-favoritos">
-                Favoritos
-                @if (quantidadeFavoritos() > 0)
-                {
-                    <span class="badge">{{ quantidadeFavoritos() }}</span>
-                }
-            </a>
-        }
+      <a routerLink="/catalogo" routerLinkActive="link-ativo">Catálogo</a>
+      <a routerLink="/sobre" routerLinkActive="link-ativo">Sobre</a>
 
-        <a routerLink="/carrinho" routerLinkActive="link-ativo" class="btn-carrinho">
-            Carrinho
-            @if (quantidadedeItens() > 0)
-            {
-                <span class="badge">{{ quantidadedeItens() }}</span>
-            }
+      @if (usuarioLogado()) {
+        <a routerLink="/favoritos" routerLinkActive="link-ativo" class="btn-favoritos">
+          Favoritos
+          @if (quantidadeFavoritos() > 0) {
+            <span class="badge">{{ quantidadeFavoritos() }}</span>
+          }
         </a>
+      }
 
-        @if (usuarioLogado(); as usuario) {
-            @if (usuario.role === 'admin') {
-                <a routerLink="/admin" routerLinkActive="link-ativo" class="btn-admin-link">Admin</a>
-            }
-            <a routerLink="/perfil" routerLinkActive="link-ativo" class="usuario-nome">Olá, {{ usuario.nome }}</a>
-            <a (click)="sair()" class="btn-sair">Sair</a>
-        } @else {
-            <a routerLink="/login" class="btn-entrar">Entrar</a>
+      <a routerLink="/carrinho" routerLinkActive="link-ativo" class="btn-carrinho">
+        Carrinho
+        @if (quantidadedeItens() > 0) {
+          <span class="badge">{{ quantidadedeItens() }}</span>
         }
+      </a>
+
+      @if (usuarioLogado(); as usuario) {
+        @if (usuario.role === 'admin') {
+          <a routerLink="/admin" routerLinkActive="link-ativo" class="btn-admin-link">Admin</a>
+        }
+        <a routerLink="/perfil" routerLinkActive="link-ativo" class="usuario-nome">Olá, {{ usuario.nome }}</a>
+        <button type="button" (click)="sair()" class="btn-sair">Sair</button>
+      } @else {
+        <a routerLink="/login" class="btn-entrar">Entrar</a>
+      }
     </nav>
+  </div>
 </header>

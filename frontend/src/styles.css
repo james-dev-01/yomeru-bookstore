@@ -1,35 +1,95 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap');
 
-:root {
-  /* Paleta 60-30-10 */
-  --bg-principal: #0B0E14;       /* fundo principal, 60% */
-  --bg-cards: #161D2B;           /* fundo de cards e menus, 30% */
-  --borda-card: #6366F1;         /* azul vivo, borda no hover */
-  --cor-destaque: #00E676;       /* verde neon, 10% - botoes e precos */
-  --cor-destaque-hover: #00c862; /* verde mais escuro no hover */
-  --texto-principal: #F8FAFC;
-  --texto-secundario: #94A3B8;
+/* =============================================================
+   YOMERU — TEMAS NOITE (padrão) & DIA
+   O atributo data-tema no <html> escolhe qual conjunto de cores vale.
+   ============================================================= */
 
-  /* Tipografia */
+:root,
+[data-tema='noite'] {
+  --esquema: dark;
+
+  --bg-principal: #0b0e14;
+  --bg-cards: #161d2b;
+  --bg-prateleira: #111724;
+  --bg-secundario: #161d2b;
+  --bg-faixa: #121826;
+  --bg-topbar: #080b10;
+
+  --borda-card: #232c3d;
+  --borda-prateleira: #243046;
+  --borda-hover: #00e676;
+
+  --cor-destaque: #00e676;
+  --cor-destaque-hover: #00c862;
+  --cor-primaria: #00e676;
+  --cor-primaria-hover: #00c862;
+  --cor-estrela: #facc15;
+  --cor-preco: #00e676;
+
+  --texto-principal: #f8fafc;
+  --texto-secundario: #94a3b8;
+  --texto-botao: #0b0e14;
+
+  --raio-sm: 6px;
+  --raio-md: 10px;
+  --raio-lg: 14px;
+
+  --sombra-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --sombra-hover: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 230, 118, 0.14);
+  --sombra-prateleira: 0 10px 28px rgba(0, 0, 0, 0.3);
+
   --fonte-titulos: 'Poppins', sans-serif;
   --fonte-textos: 'Inter', sans-serif;
+}
+
+[data-tema='dia'] {
+  --esquema: light;
+
+  --bg-principal: #f8fafc;
+  --bg-cards: #ffffff;
+  --bg-prateleira: #f1f5f9;
+  --bg-secundario: #ffffff;
+  --bg-faixa: #1e293b;
+  --bg-topbar: #0f172a;
+
+  --borda-card: #e2e8f0;
+  --borda-prateleira: #cbd5e1;
+  --borda-hover: #15803d;
+
+  --cor-destaque: #10b981;
+  --cor-destaque-hover: #059669;
+  --cor-primaria: #157e17;
+  --cor-primaria-hover: #0f6311;
+  --cor-estrela: #f59e0b;
+  --cor-preco: #0f172a;
+
+  --texto-principal: #0f172a;
+  --texto-secundario: #64748b;
+  --texto-botao: #ffffff;
+
+  --sombra-card: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --sombra-hover: 0 8px 20px rgba(15, 23, 42, 0.12);
+  --sombra-prateleira: 0 4px 14px rgba(15, 23, 42, 0.05);
 }
 
 * {
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
 }
 
 body {
-  color-scheme: dark;
+  color-scheme: var(--esquema);
   background-color: var(--bg-principal);
   color: var(--texto-principal);
   font-family: var(--fonte-textos);
   line-height: 1.5;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 h1, h2, h3, h4 {
@@ -46,26 +106,35 @@ input, button {
   font-family: var(--fonte-textos);
 }
 
+.container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
 
+/* Vagalumes só aparecem no tema noite */
+[data-tema='dia'] .vagalumes-fundo {
+  display: none;
+}
 
 /* Card padrão para itens de livro (catálogo, detalhe, carrinho) */
 .card-livro {
   background-color: var(--bg-cards);
-  border: 1px solid transparent;
+  border: 1px solid var(--borda-card);
   border-radius: 12px;
   padding: 16px;
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .card-livro:hover {
-  border-color: var(--borda-card);
+  border-color: var(--borda-hover);
   transform: translateY(-4px);
 }
 
-
 .btn-comprar {
   background-color: var(--cor-destaque);
-  color: var(--bg-principal);
+  color: var(--texto-botao);
   border: none;
   border-radius: 8px;
   padding: 10px 20px;
@@ -85,9 +154,8 @@ input, button {
   cursor: default;
 }
 
-
 .preco-destaque {
-  color: var(--cor-destaque);
+  color: var(--cor-preco);
   font-family: var(--fonte-titulos);
   font-weight: 700;
   font-size: 1.15rem;
